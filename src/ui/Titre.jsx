@@ -24,7 +24,7 @@ export default function Titre() {
         <button className="titre__start" onClick={demarrer}>START</button>
 
         <p className="titre__commandes si-clavier">
-          Flèches / ZQSD pour se déplacer · Espace pour interagir
+          Flèches / ZQSD : se déplacer · Maj : courir · Espace : interagir · J : journal
         </p>
         <p className="titre__commandes si-doigt">
           Croix directionnelle pour se déplacer · OK pour interagir

@@ -19,7 +19,7 @@ function Chrono() {
 
 export default function Conversation() {
   const [id, setId] = useState(CONVERSATION.depart)
-  const { allerA, modifierStabilite, enregistrerChoix, archives } = useGame()
+  const { allerA, modifierStabilite, enregistrerChoix, gagnerCouleur, archives } = useGame()
 
   useEffect(() => {
     sfx.notification()
@@ -34,6 +34,7 @@ export default function Conversation() {
 
   const choisir = (c) => {
     modifierStabilite(c.stabilite)
+    if (c.couleur) gagnerCouleur(c.couleur, 'Un bon choix')
     enregistrerChoix({ noeud: id, note: c.note, texte: c.texte, stabilite: c.stabilite })
     setId(c.suite)
   }

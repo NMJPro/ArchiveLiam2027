@@ -65,9 +65,29 @@ export const ARCHIVES = {
 }
 
 /**
- * Ressources ESI derriere les QR-codes muraux. Dans le jeu final ces QR-codes
- * sont reellement scannables a l'ecran et renvoient vers les pages officielles.
+ * Ressources derriere les QR-codes. Dans le jeu final ces QR-codes sont
+ * reellement scannables a l'ecran et renvoient vers les pages officielles.
+ *
+ * Chaque QR-code porte aussi un FRAGMENT (une lettre). Onze fragments forment
+ * le mot ARCHIVELIAM ; en trouver SEUIL_SECRET ouvre la porte du sous-sol, au
+ * École des Cadets, et mene a la map secrete.
  */
+export const FRAGMENTS = {
+  esi_campus: 'A',
+  ligne_ecoute: 'R',
+  qr_rue_1: 'C',
+  qr_rue_2: 'H',
+  qr_info_1: 'I',
+  qr_info_2: 'V',
+  qr_info_3: 'E',
+  qr_jv_1: 'L',
+  qr_jv_2: 'I',
+  qr_jv_3: 'A',
+  qr_secret: 'M'
+}
+export const MOT_SECRET = Object.values(FRAGMENTS).join('')
+export const SEUIL_SECRET = 7
+
 export const RESSOURCES_QR = {
   esi_campus: {
     titre: 'Service Inclusif - HEAJ',
@@ -88,5 +108,103 @@ export const RESSOURCES_QR = {
       'France - 3114, numéro national de prévention du suicide (24h/24, gratuit)'
     ],
     note: 'Numéros réels. Le reste de ce prototype est une fiction.'
+  },
+
+  /* ---- la rue ---- */
+  qr_rue_1: {
+    titre: 'Ancrage 5-4-3-2-1',
+    sous_titre: 'Autocollant sur le lampadaire',
+    lignes: [
+      'Nommez 5 choses que vous voyez, 4 que vous touchez, 3 que vous entendez.',
+      '2 que vous sentez, 1 que vous goûtez.',
+      'Ça ne règle rien. Ça ramène juste le corps ici, sous la pluie, maintenant.'
+    ],
+    note: 'Technique d’ancrage couramment utilisée pour apaiser une montée d’angoisse.'
+  },
+  qr_rue_2: {
+    titre: 'Écrire à quelqu’un',
+    sous_titre: 'Collé sur une boîte aux lettres',
+    lignes: [
+      'Un message de trois lignes suffit.',
+      'Pas besoin d’expliquer tout ce qu’on n’a pas dit depuis des semaines.',
+      '« Je pense à toi. Tu me manques. Tu as dix minutes ? »'
+    ],
+    note: 'Écrire le premier message est souvent la partie la plus difficile.'
+  },
+
+  /* ---- ecole Infographie ---- */
+  qr_info_1: {
+    titre: 'Service Social - HEAJ',
+    sous_titre: 'Rack de brochures, couloir principal',
+    lignes: [
+      'Logement, budget, bourse : des questions concrètes, des réponses concrètes.',
+      'Beaucoup d’étudiants ne savent pas que ce service existe.',
+      'Rendez-vous gratuit, sans justificatif.'
+    ],
+    note: 'Contenu illustratif. Vérifiez les contacts auprès de votre établissement.'
+  },
+  qr_info_2: {
+    titre: 'Parler à un pair',
+    sous_titre: 'Table de la cour',
+    lignes: [
+      'Parler à quelqu’un de sa promo n’est pas moins sérieux que parler à un professionnel.',
+      'Les deux se complètent.',
+      'Pour commencer : « Ça va, toi, en vrai ? »'
+    ],
+    note: 'Contenu illustratif.'
+  },
+  qr_info_3: {
+    titre: 'Créer pour dire',
+    sous_titre: 'Mur de l’atelier',
+    lignes: [
+      'Dessiner, écrire, composer : mettre dehors ce qui tourne dedans.',
+      'Pas besoin que ce soit beau. Pas besoin de le montrer.',
+      'Un trait par jour suffit.'
+    ],
+    note: 'Contenu illustratif.'
+  },
+
+  /* ---- ecole Jeux Video ---- */
+  qr_jv_1: {
+    titre: 'Prendre rendez-vous - Service Inclusif',
+    sous_titre: 'Affiche du hall',
+    lignes: [
+      'Un formulaire de quatre lignes. Une adresse mail. Un créneau.',
+      'Vous n’avez pas à justifier d’aller « assez mal » pour venir.',
+      'On peut venir une seule fois, juste pour voir.'
+    ],
+    note: 'Signalétique reprise à titre d’illustration.'
+  },
+  qr_jv_2: {
+    titre: 'Le violentomètre',
+    sous_titre: 'Porte C217, à côté des affiches',
+    lignes: [
+      'Un outil pour repérer ce qui est sain, et ce qui ne l’est pas, dans une relation.',
+      'Vert : je me sens libre. Orange : je suis en alerte. Rouge : je demande de l’aide.',
+      'Il s’applique aux relations en ligne comme aux autres.'
+    ],
+    note: 'Le violentomètre est un outil de prévention existant, affiché dans plusieurs établissements.'
+  },
+  qr_jv_3: {
+    titre: 'Dormir',
+    sous_titre: 'Salle des machines',
+    lignes: [
+      'Les nuits d’écran jusqu’à 4h ne sont pas toujours un choix.',
+      'Un rituel simple : écran éteint une heure plus tôt, une lumière chaude, quelque chose à lire.',
+      'Si les nuits blanches s’installent, c’est une information, pas un défaut.'
+    ],
+    note: 'Contenu illustratif.'
+  },
+
+  /* ---- map secrete ---- */
+  qr_secret: {
+    titre: 'Ce que tu gardes',
+    sous_titre: 'Dernier fragment',
+    lignes: [
+      'Garder, ce n’est pas rester.',
+      'On peut emporter quelqu’un avec soi sans s’arrêter de marcher.',
+      'ARCHIVE // LIAM'
+    ],
+    note: 'Fragment M. Le mot est complet.'
   }
 }
