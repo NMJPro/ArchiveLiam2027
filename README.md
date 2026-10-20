@@ -106,8 +106,12 @@ jeu et l'aboutissement transmédia.
 | L'Anxiété Dépressive | Combat | Les 4 actions, la jauge de Stabilité, le piège du repli |
 | Résolution | React | Message vocal de Liam, code communauté généré, ressources réelles |
 
-Commandes : **flèches / ZQSD** pour se déplacer, **Espace** pour interagir et
-pour dérouler les dialogues, **Échap** pour fermer un panneau.
+Commandes : **flèches / ZQSD** pour se déplacer, **Maj** pour courir,
+**Espace** pour interagir et dérouler les dialogues, **J** pour le journal,
+**Échap** pour fermer un panneau.
+
+> Depuis la version « la journée », la slice ci-dessus est suivie d'une seconde
+> partie : le matin, Liam sort. Voir la section suivante.
 
 ## Écrans et formats
 
@@ -154,12 +158,73 @@ souvenirs cachés dans l'appartement débloquent une réplique de la conversatio
 Ne rien fouiller reste jouable, mais nettement plus dur - et le code final est
 différent.
 
+## La journée : huit cartes, des quêtes, des QR-codes, de la couleur
+
+Après la nuit (appartement → conversation → combat), un court **matin** rend la
+main au joueur. Liam peut descendre dans la rue et explorer huit cartes :
+
+| Carte | Id | Contenu |
+|---|---|---|
+| Studio de Liam | `studio` | La chambre d'origine ; la porte s'ouvre le matin |
+| La place des Cadets | `rue` | Façades (immeuble, École des Cadets, bâtiment A), voitures, passants, Mme Lambert et son chat, banc |
+| Infographie, rez | `info_rdc` | Hall, couloir à casiers, cour, atelier de Mme Vinck, escalier |
+| Infographie, étage | `info_etage` | Service Inclusif (Hanna), Service Social, auditoire |
+| Jeux Vidéo, rez | `jv_rdc` | Hall turquoise, borne d'arcade (mini-jeu), distributeurs, Nathan, salle des machines, porte du sous-sol verrouillée |
+| Jeux Vidéo, étage | `jv_etage` | C217 (Service Inclusif), violentomètre, auditoire |
+| Jeux Vidéo, sous-sol | `jv_sous_sol` | Couloir sombre, accès à la carte secrète |
+| La chambre des archives | `secret` | Carte secrète : les archives retrouvées y sont encadrées |
+
+Chaque carte est un **simple fichier de description** (`src/game/cartes/*.js`) :
+zones praticables, mobilier, points d'intérêt, PNJ, sorties. Le moteur
+(`src/game/MapScene.js`) dessine, déduit les collisions des zones, suit Liam
+avec la caméra et gère les transitions. **Ajouter une carte = ajouter un
+fichier et l'inscrire dans `cartes/index.js`.** Les deux écoles et la place
+sont modélisées d'après les photos fournies (`public/photos/`) et les plans
+Mappedin / Google Maps ; chaque plan mural ouvre la carte 3D correspondante
+(`src/data/plans.js`).
+
+**La Couleur.** Toute la direction artistique est dessinée en couleur, puis un
+filtre unique (`App.jsx` + `src/styles/_couleur.scss`) la désature. Une seconde
+jauge, qui ne baisse jamais, mesure la couleur retrouvée : chaque bon choix,
+archive, QR-code, quête ou rencontre menée à son terme en redonne un peu, avec
+un éclat à chaque gain. Un parcours attentif aboutit à un monde entièrement
+coloré ; l'épilogue s'adapte à partir de 95. Barème : `couleur` sur les choix
+(`script.js`, `branches.js`), sur les quêtes (`quetes.js`), `recompense` sur
+chaque branche.
+
+**Les quêtes** (`src/data/quetes.js`) sont des listes d'étapes validées par des
+drapeaux (« flags ») que posent les cartes et les dialogues. L'objectif courant
+s'affiche en bas à gauche ; le journal (`J`) liste archives, quêtes, QR-codes et
+lieux (voyage rapide vers les lieux déjà visités).
+
+**Les QR-codes** : onze, dont deux dans le studio. Chacun donne une vraie
+ressource (Service Inclusif, écoute) et **une lettre** du mot ARCHIVELIAM.
+Sept lettres suffisent à déverrouiller le sous-sol de l'École des Cadets, puis
+la carte secrète.
+
+**Les embranchements** (`src/data/branches.js`) : quatre principaux et un secret.
+
+| Id | Où | Rôle |
+|---|---|---|
+| A | Étage Infographie (ou C217) | Le Service Inclusif - sous-branche A2b |
+| B | Hall Jeux Vidéo | Nathan - sous-branche B2b |
+| C | Atelier Infographie | Mme Vinck et le carnet (exige l'archive du carnet) - C2b |
+| D | Le banc, sur la place | La fin de la journée ; demande deux autres rencontres - D2b / D2c |
+| S | Carte secrète | L'Archiviste |
+
+**Tout le texte de ces embranchements est provisoire.** La structure (nœuds,
+choix, drapeaux, Couleur, conditions) est prête : pour intégrer le récit
+complet, remplacer les nœuds de `branches.js` (le format est décrit en tête du
+fichier). Les portraits de Hanna, Nathan, Mme Vinck et l'Archiviste sont des
+silhouettes (`src/ui/Silhouette.jsx`) en attendant les vraies planches : ajouter
+`dossier: 'hanna'` dans `PERSONNAGES` pour les remplacer.
+
 ## Ce qui est **placeholder** et devra être remplacé
 
 - **Les décors de la map** sont dessinés au trait dans le code
-  (`src/game/ApartmentScene.js`), pas chargés depuis un tileset. Le pipeline
+  (`src/game/cartes/*.js` et `decor.js`), pas chargés depuis un tileset. Le pipeline
   prévu par le dossier reste Photoshop → Tiled → Phaser : quand les tilesets
-  existeront, seule la méthode `dessinerMobilier` disparaît.
+  existeront, seules les fonctions `dessiner` des cartes disparaissent.
 - **Le sprite de Liam** est un pixel art défini en chaînes de caractères dans
   `src/game/pixels.js`. Trois orientations, deux frames. À remplacer par une
   vraie spritesheet.
@@ -171,7 +236,8 @@ différent.
   simulée. Dans le jeu final, c'est un vrai enregistrement.
 - **Le code communauté** est calculé côté client à partir du parcours. Dans le
   jeu final il devra être validé côté serveur avant de donner accès au Discord.
-- **Les deux autres zones** (le Chemin, l'École) ne sont pas dans la slice.
+- **Le récit des embranchements A à D et S** (voir plus haut) et les portraits des nouveaux personnages.
+- **Les plans Mappedin** s'ouvrent dans une iframe (`?embedded=true`) ; si un navigateur ou une extension la bloque, le lien « Ouvrir dans un onglet » reste disponible.
 
 ## Points ouverts pour l'équipe
 
@@ -192,9 +258,11 @@ différent.
 
 ```
 src/
-  data/       script.js, combat.js, archives.js   ← tout le contenu éditorial
-  store/      useGame.js                          ← Stabilité, Archives, progression
-  game/       ApartmentScene.js, pixels.js        ← couche Phaser
+  data/       script.js, combat.js, archives.js,
+              quetes.js, branches.js, plans.js    ← tout le contenu éditorial
+  store/      useGame.js                          ← Stabilité, Couleur, quêtes, progression
+  game/       MapScene.js, actions.js, decor.js,
+              pixels.js, cartes/*.js              ← couche Phaser (moteur + 8 cartes)
   ui/         SceneVN, Conversation, Combat…      ← couche React
   audio/      sfx.js                              ← Web Audio
   styles/     partiels SASS                       ← charte noir et blanc

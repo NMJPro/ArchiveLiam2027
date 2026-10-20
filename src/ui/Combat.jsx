@@ -88,7 +88,7 @@ export default function Combat() {
         ? 'La pièce reprend sa taille normale. Il est 2h41.'
         : 'Vous vous endormez habillé, la lumière allumée. La nuit passe quand même.'
     )
-    setTimeout(() => allerA(ECRAN.EPILOGUE), 2600)
+    setTimeout(() => allerA(ECRAN.AUBE), 2600)
   }
 
   const frapper = (degats, texteEffet, gainStabilite = 0) => {

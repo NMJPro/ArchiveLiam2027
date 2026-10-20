@@ -11,7 +11,16 @@ export const EMOTIONS = {
 export const PERSONNAGES = {
   liam: { nom: 'Liam', dossier: 'liam' },
   clara: { nom: 'Clara', dossier: 'clara' },
-  mere: { nom: 'La mère de Clara', dossier: 'mere' }
+  mere: { nom: 'La mère de Clara', dossier: 'mere' },
+
+  // Personnages de la journee : leurs portraits n'existent pas encore. Une
+  // silhouette (SVG, couleur d'accent) tient la place - elle se colorie, elle
+  // aussi, avec le reste du monde. Remplacer par des planches : ajouter
+  // `dossier: 'hanna'` et supprimer `silhouette`.
+  hanna: { nom: 'Hanna - Service Inclusif', silhouette: true, teinte: '#1aa6a0', cheveux: '#5a3a28' },
+  nathan: { nom: 'Nathan', silhouette: true, teinte: '#2b5db8', cheveux: '#3a2a1a' },
+  vinck: { nom: 'Mme Vinck', silhouette: true, teinte: '#d8322c', cheveux: '#b5b5b5' },
+  archiviste: { nom: 'L’Archiviste', silhouette: true, teinte: '#6a4fb0', cheveux: '#ffffff', halo: true }
 }
 
 /* ------------------------------------------------------------------ */
@@ -154,12 +163,14 @@ export const CONVERSATION = {
       {
         texte: "« Je vais venir. Le 14. »",
         stabilite: +6,
+        couleur: 4,
         note: 'promesse',
         suite: 'p_promesse'
       },
       {
         texte: "« J'ai peur, Clara. »",
         stabilite: +2,
+        couleur: 3,
         note: 'aveu',
         suite: 'p_aveu'
       },
@@ -244,6 +255,7 @@ export const CONVERSATION = {
       {
         texte: "Lui parler de ses parents. Vraiment.",
         stabilite: +10,
+        couleur: 6,
         note: 'ouverture',
         suite: 'p_ouverture',
         requiert: 'photo_parents',
@@ -252,6 +264,7 @@ export const CONVERSATION = {
       {
         texte: "« Tu es la seule chose qui tienne debout. »",
         stabilite: +4,
+        couleur: 2,
         note: 'attachement',
         suite: 'p_attachement'
       },
@@ -336,3 +349,36 @@ export const EPILOGUE = {
     ]
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Aube - le matin d'apres la nuit, avant de sortir                     */
+/* ------------------------------------------------------------------ */
+
+export const AUBE = (resultat) => [
+  { narration: "Il est 6h12. La pluie s'est arrêtée sans prévenir.", fond: 'aube' },
+  resultat === 'victoire'
+    ? {
+        perso: 'liam',
+        emotion: 'neutre',
+        texte: "Je n'ai pas vraiment dormi. Mais la pièce a retrouvé sa taille normale. C'est déjà ça."
+      }
+    : {
+        perso: 'liam',
+        emotion: 'triste',
+        texte: "La nuit est passée quand même. Je ne suis pas sûr d'avoir fait quoi que ce soit pour ça."
+      },
+  {
+    narration:
+      "Sur l'écran du téléphone, un message de Clara, envoyé à 5h40 : « Je ne dors pas non plus. Prends ton temps. »"
+  },
+  {
+    perso: 'liam',
+    emotion: 'hesitant',
+    texte: "Aujourd'hui, il faut que je sorte. Pas pour décider quoi que ce soit. Juste sortir."
+  },
+  {
+    narration:
+      "Cette fois, la porte est à vous.\nFlèches / ZQSD : se déplacer · Maj : courir · Espace : interagir · J : le journal.\nChaque bon choix redonne un peu de couleur au monde.",
+    fond: 'consigne'
+  }
+]

@@ -99,43 +99,98 @@ export const sfx = {
     bip(1318, 0.2, { type: 'sine', gain: 0.05, delai: 0.14 })
   },
 
+  // La couleur revient : arpege ascendant, un peu plus lumineux qu'un soin.
+  couleur() {
+    ;[523, 659, 784, 1047, 1319].forEach((f, i) =>
+      bip(f, 0.22, { type: 'sine', gain: 0.045, delai: i * 0.07 })
+    )
+  },
+
+  quete() {
+    bip(392, 0.08, { type: 'triangle', gain: 0.06 })
+    bip(523, 0.08, { type: 'triangle', gain: 0.06, delai: 0.08 })
+    bip(784, 0.26, { type: 'triangle', gain: 0.06, delai: 0.16 })
+  },
+
+  // Une porte qui s'ouvre : bruit grave filtre + clac.
+  porte() {
+    const c = audio()
+    const buf = c.createBuffer(1, c.sampleRate * 0.25, c.sampleRate)
+    const d = buf.getChannelData(0)
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2)
+    const src = c.createBufferSource()
+    const f = c.createBiquadFilter()
+    const v = c.createGain()
+    f.type = 'lowpass'
+    f.frequency.value = 420
+    v.gain.value = 0.18
+    src.buffer = buf
+    src.connect(f).connect(v).connect(c.destination)
+    src.start()
+    bip(140, 0.12, { type: 'triangle', gain: 0.05, delai: 0.18 })
+  },
+
+  // Balayage du scan d'un QR-code.
+  scan() {
+    for (let i = 0; i < 10; i++) bip(500 + i * 120, 0.05, { type: 'square', gain: 0.025, delai: i * 0.06 })
+  },
+
+  refus() {
+    bip(180, 0.12, { type: 'square', gain: 0.05 })
+    bip(140, 0.18, { type: 'square', gain: 0.05, delai: 0.1 })
+  },
+
   /* -- boucles -- */
 
-  // Bourdonnement du frigo + pluie : le bruit de fond de l'appartement vide.
-  demarrerAmbiance() {
-    if (ambiance) return
+  // Bruit de fond du lieu. Chaque lieu a sa signature :
+  //   pluie  - la chambre : pluie + bourdonnement du frigo
+  //   rue    - la place : pluie plus large, trafic lointain
+  //   ecole  - les couloirs : neon, murmure, pluie derriere les vitres
+  //   secret - un souffle grave, presque musical
+  demarrerAmbiance(type = 'pluie') {
+    if (ambiance && ambiance.type === type) return
+    sfx.arreterAmbiance()
     const c = audio()
+    const profils = {
+      pluie: { bruit: [2400, 0.4, 0.02], osc: [58, 'sine', 0.03] },
+      rue: { bruit: [1800, 0.3, 0.032], osc: [46, 'sine', 0.018] },
+      ecole: { bruit: [900, 0.6, 0.012], osc: [100, 'sine', 0.01] },
+      secret: { bruit: [300, 0.5, 0.01], osc: [73, 'triangle', 0.035] }
+    }
+    const [freq, q, vol] = profils[type].bruit
+    const [fo, to, vo] = profils[type].osc
+
     const buf = c.createBuffer(1, c.sampleRate * 2, c.sampleRate)
     const d = buf.getChannelData(0)
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
-    const pluie = c.createBufferSource()
-    pluie.buffer = buf
-    pluie.loop = true
-    const hp = c.createBiquadFilter()
-    hp.type = 'bandpass'
-    hp.frequency.value = 2400
-    hp.Q.value = 0.4
-    const volPluie = c.createGain()
-    volPluie.gain.value = 0.02
+    const bruit = c.createBufferSource()
+    bruit.buffer = buf
+    bruit.loop = true
+    const filtre = c.createBiquadFilter()
+    filtre.type = 'bandpass'
+    filtre.frequency.value = freq
+    filtre.Q.value = q
+    const volBruit = c.createGain()
+    volBruit.gain.value = vol
 
-    const frigo = c.createOscillator()
-    frigo.type = 'sine'
-    frigo.frequency.value = 58
-    const volFrigo = c.createGain()
-    volFrigo.gain.value = 0.03
+    const osc = c.createOscillator()
+    osc.type = to
+    osc.frequency.value = fo
+    const volOsc = c.createGain()
+    volOsc.gain.value = vo
 
-    pluie.connect(hp).connect(volPluie).connect(c.destination)
-    frigo.connect(volFrigo).connect(c.destination)
-    pluie.start()
-    frigo.start()
-    ambiance = { pluie, frigo, volPluie, volFrigo }
+    bruit.connect(filtre).connect(volBruit).connect(c.destination)
+    osc.connect(volOsc).connect(c.destination)
+    bruit.start()
+    osc.start()
+    ambiance = { type, bruit, osc }
   },
 
   arreterAmbiance() {
     if (!ambiance) return
     try {
-      ambiance.pluie.stop()
-      ambiance.frigo.stop()
+      ambiance.bruit.stop()
+      ambiance.osc.stop()
     } catch (e) {
       /* deja arrete */
     }

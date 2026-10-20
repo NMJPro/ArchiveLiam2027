@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useGame, genererCode, ECRAN } from '../store/useGame'
 import { EPILOGUE, EMOTIONS } from '../data/script'
 import { ARCHIVES } from '../data/archives'
+import { QUETES } from '../data/quetes'
 import { fichier } from '../chemins'
 import { sfx } from '../audio/sfx'
 
@@ -13,10 +14,13 @@ import { sfx } from '../audio/sfx'
  */
 export default function Epilogue() {
   const etat = useGame()
-  const { resultatCombat, stabilite, replis, archives, choix, recommencer, allerA, notifier } = etat
+  const { resultatCombat, stabilite, replis, archives, choix, recommencer, allerA, notifier, couleur, qrScannes, quetesFaites, branches } = etat
+  const nbQuetes = Object.values(QUETES).filter((q) => q.ordre > 0).length
+  const nbBranches = Object.values(branches).filter((b) => b.finie).length
+  const pleineCouleur = couleur >= 95
 
   const contenu = EPILOGUE[resultatCombat === 'victoire' ? 'victoire' : 'defaite']
-  const code = genererCode({ stabilite, replis, archives, resultatCombat })
+  const code = genererCode({ stabilite, replis, archives, resultatCombat, couleur })
 
   const [lu, setLu] = useState(0)
   const [lecture, setLecture] = useState(false)
@@ -44,10 +48,12 @@ export default function Epilogue() {
   }
 
   return (
-    <div className="epilogue">
+    <div className={`epilogue ${pleineCouleur ? 'epilogue--couleur' : ''}`}>
       <header className="epilogue__entete">
         <span className="epilogue__marque">ARCHIVE //</span>
-        <span className="epilogue__sous">Résolution</span>
+        <span className="epilogue__sous">
+          {pleineCouleur ? 'Résolution · le monde a retrouvé toutes ses couleurs' : 'Résolution'}
+        </span>
       </header>
 
       <div className="epilogue__grille">
@@ -103,6 +109,10 @@ export default function Epilogue() {
             <Ligne libelle="Stabilité finale" valeur={`${Math.round(stabilite)} / 100`} />
             <Ligne libelle="Archives retrouvées" valeur={`${archives.length} / 4`} />
             <Ligne libelle="Replis sur soi" valeur={replis} />
+            <Ligne libelle="Couleur du monde" valeur={`${Math.round(couleur)} / 100`} />
+            <Ligne libelle="Quêtes accomplies" valeur={`${quetesFaites.filter((q) => QUETES[q]?.ordre > 0).length} / ${nbQuetes}`} />
+            <Ligne libelle="QR-codes scannés" valeur={`${qrScannes.length} / 11`} />
+            <Ligne libelle="Rencontres vécues" valeur={`${nbBranches} / 5`} />
             <Ligne
               libelle="Issue de la nuit"
               valeur={resultatCombat === 'victoire' ? 'Traversée' : 'Encaissée'}

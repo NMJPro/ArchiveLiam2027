@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { PERSONNAGES, EMOTIONS } from '../data/script'
 import { fichier } from '../chemins'
 import { useTypewriter } from './useTypewriter'
+import Silhouette from './Silhouette'
 import { sfx } from '../audio/sfx'
 
 /**
@@ -32,7 +33,7 @@ export default function SceneVN({ noeud, onSuivant, onChoix, entete, archives = 
   })
 
   const perso = noeud.perso ? PERSONNAGES[noeud.perso] : null
-  const numero = perso ? EMOTIONS[noeud.perso][noeud.emotion] || 4 : null
+  const numero = perso && !perso.silhouette ? (EMOTIONS[noeud.perso]?.[noeud.emotion] || 4) : null
   const cote = noeud.perso === 'liam' ? 'gauche' : 'droite'
 
   return (
@@ -40,7 +41,10 @@ export default function SceneVN({ noeud, onSuivant, onChoix, entete, archives = 
       {entete}
 
       <div className="vn__scene">
-        {perso && (
+        {perso && perso.silhouette && (
+          <Silhouette key={noeud.perso} perso={perso} emotion={noeud.emotion} cote={cote} />
+        )}
+        {perso && !perso.silhouette && (
           <img
             key={`${noeud.perso}-${numero}`}
             className={`vn__perso vn__perso--${cote}`}
@@ -61,7 +65,11 @@ export default function SceneVN({ noeud, onSuivant, onChoix, entete, archives = 
       </div>
 
       {fini && noeud.choix && (
-        <div className="vn__choix" onClick={(e) => e.stopPropagation()}>
+        <div
+          className="vn__choix"
+          style={{ bottom: 172 + Math.max(0, Math.ceil((noeud.texte || '').length / 66) - 2) * 36 }}
+          onClick={(e) => e.stopPropagation()}
+        >
           {noeud.choix.map((c, i) => {
             const verrouille = c.requiert && !archives.includes(c.requiert)
             return (

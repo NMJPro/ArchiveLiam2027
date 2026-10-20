@@ -1,40 +1,27 @@
 import { useEffect, useState } from 'react'
-import { sfx } from '../audio/sfx'
 
-/**
- * Bascule plein ecran, proposee uniquement sur ecran tactile.
- *
- * Sur telephone en paysage, la barre d'adresse mange une bande de hauteur- et
- * comme le cadre est mis a l'echelle sur la plus petite dimension, c'est tout
- * le jeu qui rapetisse. Le plein ecran change beaucoup l'experience.
- */
+/** Bouton plein ecran (affiche sur appareils tactiles uniquement, via CSS). */
 export default function PleinEcran() {
-  const [actif, setActif] = useState(false)
+  const [actif, setActif] = useState(!!document.fullscreenElement)
 
   useEffect(() => {
-    const suivre = () => setActif(!!document.fullscreenElement)
-    document.addEventListener('fullscreenchange', suivre)
-    return () => document.removeEventListener('fullscreenchange', suivre)
+    const maj = () => setActif(!!document.fullscreenElement)
+    document.addEventListener('fullscreenchange', maj)
+    return () => document.removeEventListener('fullscreenchange', maj)
   }, [])
 
   const basculer = async () => {
-    sfx.survol()
     try {
-      if (document.fullscreenElement) {
-        await document.exitFullscreen()
-      } else {
-        await document.documentElement.requestFullscreen()
-        // Sans effet sur iOS, qui ne gere pas l'orientation verrouillee.
-        await screen.orientation?.lock?.('landscape').catch(() => {})
-      }
+      if (document.fullscreenElement) await document.exitFullscreen()
+      else await document.documentElement.requestFullscreen()
     } catch {
-      /* refuse par le navigateur : on n'insiste pas */
+      /* iOS Safari : pas d'API plein ecran sur les pages, on ignore. */
     }
   }
 
   return (
     <button className="plein-ecran" onClick={basculer}>
-      {actif ? '⤡ QUITTER' : '⤢ PLEIN ÉCRAN'}
+      {actif ? 'QUITTER ⤢' : 'PLEIN ÉCRAN ⤢'}
     </button>
   )
 }

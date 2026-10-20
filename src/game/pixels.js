@@ -13,11 +13,22 @@ const PALETTE = {
   K: '#000000',
   W: '#ffffff',
   G: '#7a7a7a',
-  L: '#c9c9c9'
+  L: '#c9c9c9',
+  // Couleurs : en noir et blanc elles se lisent comme des gris, et deviennent
+  // ce qu'elles sont vraiment quand la Couleur du monde remonte.
+  B: '#5f78c8', // le sweat de Liam
+  R: '#d8322c',
+  O: '#f08a24',
+  Y: '#f2c230',
+  V: '#3f9b4f',
+  T: '#1aa6a0',
+  P: '#8a4fa8',
+  N: '#8a5a34',
+  Z: '#2a2f55'
 }
 
 /** Convertit un tableau de chaines en texture Phaser. */
-export function creerTexture(scene, cle, lignes) {
+export function creerTexture(scene, cle, lignes, palette = PALETTE) {
   const largeur = Math.max(...lignes.map((l) => l.length))
   const hauteur = lignes.length
   const texture = scene.textures.createCanvas(cle, largeur, hauteur)
@@ -27,7 +38,7 @@ export function creerTexture(scene, cle, lignes) {
   for (let y = 0; y < hauteur; y++) {
     const ligne = lignes[y].padEnd(largeur, '.')
     for (let x = 0; x < largeur; x++) {
-      const couleur = PALETTE[ligne[x]]
+      const couleur = palette[ligne[x]]
       if (!couleur) continue
       ctx.fillStyle = couleur
       ctx.fillRect(x, y, 1, 1)
@@ -84,13 +95,13 @@ const TETE_PROFIL = [
 ]
 
 const TORSE = [
-  '...KKGGGGGGKK...',
-  '..KKGGGGGGGGKK..',
-  '..KGGGGGGGGGGK..',
-  '..KGGGGGGGGGGK..',
-  '..KGGGGGGGGGGK..',
-  '..KKGGGGGGGGKK..',
-  '...KGGGGGGGGK...',
+  '...KKBBBBBBKK...',
+  '..KKBBBBBBBBKK..',
+  '..KBBBBBBBBBBK..',
+  '..KBBBBBBBBBBK..',
+  '..KBBBBBBBBBBK..',
+  '..KKBBBBBBBBKK..',
+  '...KBBBBBBBBK...',
   '....KKKKKKKK....'
 ]
 
@@ -152,4 +163,66 @@ export const SPRITE_ETINCELLE = [
   'KKKKK',
   '..K..',
   '..K..'
+]
+
+/* ------------------------------------------------------------------ */
+/* Personnages secondaires - memes gabarits que Liam, autres couleurs     */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Fabrique les six textures d'un PNJ a partir des gabarits de Liam.
+ *   cheveux : couleur des cheveux (haut du crane)
+ *   haut    : couleur du vetement
+ *   longs   : true -> les cheveux encadrent le visage
+ * Retourne le prefixe des textures ("pnj-<id>").
+ */
+export function genererPNJ(scene, id, { cheveux = '#000000', haut = '#7a7a7a', longs = false }) {
+  const palette = { ...PALETTE, H: cheveux, U: haut }
+
+  const cheveuxHaut = (tete) =>
+    tete.map((l, i) => {
+      if (i < 1 || i > 4) return l
+      return l.slice(0, 4) + l.slice(4, 12).replace(/K/g, 'H') + l.slice(12)
+    })
+  const cote = (tete) =>
+    !longs
+      ? tete
+      : tete.map((l, i) => (i >= 5 && i <= 9 ? l.replace(/K/g, (m, pos) => (pos <= 4 || pos >= 11 ? 'H' : m)) : l))
+
+  const torse = TORSE.map((l) => l.replace(/B/g, 'U'))
+  const assemble = (tete, jambes) => [...cote(cheveuxHaut(tete)), ...torse, ...jambes]
+
+  const defs = {
+    'bas-0': assemble(TETE_FACE, JAMBES_REPOS),
+    'bas-1': assemble(TETE_FACE, JAMBES_MARCHE),
+    'haut-0': assemble(TETE_DOS, JAMBES_REPOS),
+    'haut-1': assemble(TETE_DOS, JAMBES_MARCHE),
+    'cote-0': assemble(TETE_PROFIL, JAMBES_REPOS),
+    'cote-1': assemble(TETE_PROFIL, JAMBES_MARCHE)
+  }
+  Object.entries(defs).forEach(([k, lignes]) => {
+    const cle = `pnj-${id}-${k}`
+    if (!scene.textures.exists(cle)) creerTexture(scene, cle, lignes, palette)
+  })
+  return `pnj-${id}`
+}
+
+/** Un chat noir, de profil. */
+export const SPRITE_CHAT = [
+  '.K..K.......',
+  '.KKKK.......',
+  '.KWKWK...KK.',
+  '.KKKK...KK..',
+  '.KKKKKKKKK..',
+  '.KKKKKKKKK..',
+  '.KK.KK.KK.K.'
+]
+
+/** Petites icones de decor (un pixel = un carre de la grille). */
+export const SPRITE_ETOILE = [
+  '..W..',
+  '..W..',
+  'WWWWW',
+  '..W..',
+  '..W..'
 ]

@@ -9,7 +9,7 @@ export default function Prologue() {
 
   const suivant = () => {
     if (i + 1 < PROLOGUE.length) setI(i + 1)
-    else allerA(ECRAN.APPARTEMENT)
+    else allerA(ECRAN.CARTE)
   }
 
   return <SceneVN noeud={PROLOGUE[i]} onSuivant={suivant} onChoix={() => {}} />

@@ -1,16 +1,23 @@
 import { useEffect, useRef } from 'react'
 import Phaser from 'phaser'
-import ApartmentScene, { LARGEUR, HAUTEUR } from '../game/ApartmentScene'
+import MapScene, { LARGEUR, HAUTEUR } from '../game/MapScene'
+import { useGame, ECRAN } from '../store/useGame'
 
 /**
  * Monte le jeu Phaser dans le DOM React.
  *
  * C'est le point de contact entre les deux couches : Phaser gere le
  * deplacement, React se superpose (HUD, panneaux, VN) et lit le meme store.
+ *
+ * Le jeu reste monte pendant les dialogues et les embranchements (on ne perd
+ * ni la position de Liam ni l'etat de la map) : il est simplement cache et mis
+ * en veille, puis reveille au retour sur la carte.
  */
 export default function PhaserMount() {
   const conteneur = useRef(null)
   const jeu = useRef(null)
+  const ecran = useGame((s) => s.ecran)
+  const visible = ecran === ECRAN.CARTE
 
   useEffect(() => {
     if (jeu.current) return
@@ -21,12 +28,15 @@ export default function PhaserMount() {
       width: LARGEUR,
       height: HAUTEUR,
       backgroundColor: '#000000',
+      audio: { noAudio: true }, // le son passe par audio/sfx.js
       pixelArt: true,
       roundPixels: true,
       scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
       physics: { default: 'arcade', arcade: { gravity: { y: 0 }, debug: false } },
-      scene: [ApartmentScene]
+      scene: [MapScene]
     })
+
+    if (import.meta.env.DEV) window.__phaser = jeu.current
 
     return () => {
       jeu.current?.destroy(true)
@@ -34,5 +44,17 @@ export default function PhaserMount() {
     }
   }, [])
 
-  return <div className="phaser" ref={conteneur} />
+  useEffect(() => {
+    const g = jeu.current
+    if (!g) return
+    if (visible) g.loop.wake()
+    g.events.emit('visible', visible)
+    if (!visible) {
+      // Laisse a la scene le temps de se taire, puis coupe la boucle.
+      const t = setTimeout(() => g.loop?.sleep(), 60)
+      return () => clearTimeout(t)
+    }
+  }, [visible])
+
+  return <div className={`phaser ${visible ? '' : 'phaser--cache'}`} ref={conteneur} />
 }
