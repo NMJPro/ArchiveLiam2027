@@ -143,7 +143,7 @@ export default class MapScene extends Phaser.Scene {
       this.input.keyboard.enabled = true
       this.input.keyboard.resetKeys()
       reinitialiserTactile()
-      sfx.demarrerAmbiance(this.def.ambiance || 'pluie')
+      sfx.demarrerAmbiance(this.def.ambiance || 'pluie', this.def.id)
     } else {
       this.input.keyboard.enabled = false
       sfx.arreterAmbiance()

@@ -1,6 +1,7 @@
 import { useGame, ECRAN } from '../store/useGame'
 import { ARCHIVES, RESSOURCES_QR, FRAGMENTS } from '../data/archives'
 import { sfx } from '../audio/sfx'
+import { musique } from '../audio/musique'
 
 /**
  * Les actions d'interaction, reutilisables par toutes les maps.
@@ -13,8 +14,9 @@ import { sfx } from '../audio/sfx'
 const jeu = () => useGame.getState()
 
 /** Regarder quelque chose. Peut afficher une photo, poser un drapeau, donner de la Couleur (une fois). */
-export const examiner = (titre, corps, { photo, flag, couleur, legende } = {}) => (scene, it) => {
+export const examiner = (titre, corps, { photo, flag, couleur, legende, son } = {}) => (scene, it) => {
   sfx.survol()
+  if (son) musique.jouerSting(son)
   const j = jeu()
   if (couleur && !j.flags[`vu_${it.id}`]) {
     j.poserFlag(`vu_${it.id}`)
@@ -91,6 +93,7 @@ export const plan = () => () => {
 
 export const arcade = () => () => {
   sfx.valider()
+  musique.jouerSting('arcade')
   jeu().ouvrirPanneau({ type: 'arcade' })
 }
 

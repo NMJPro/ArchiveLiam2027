@@ -3,6 +3,7 @@ import Titre from './ui/Titre'
 import Intro from './ui/Intro'
 import PhaserMount from './ui/PhaserMount'
 import Recit from './ui/Recit'
+import Combat from './ui/Combat'
 import Fin from './ui/Fin'
 import HUD from './ui/HUD'
 import Objectif from './ui/Objectif'
@@ -48,6 +49,7 @@ export default function App() {
           {sur_carte && <Tactile />}
 
           {ecran === ECRAN.RECIT && <Recit />}
+          {ecran === ECRAN.COMBAT && <Combat />}
           {ecran === ECRAN.FIN && <Fin />}
 
           <Panneau />

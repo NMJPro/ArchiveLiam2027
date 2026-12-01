@@ -7,14 +7,18 @@ import {
   AFFRONTER, ATTAQUES, ATTAQUES_APRES_REPLI, CONTACTS, EMPRISE_MAX, ISOLER
 } from '../data/combat'
 import { sfx } from '../audio/sfx'
+import { musique } from '../audio/musique'
 
 const hasard = (t) => t[Math.floor(Math.random() * t.length)]
+
+/** Phase musicale (0/1/2) selon l'Emprise restante : le combat monte en intensite. */
+const phaseDe = (emprise) => (emprise > (2 * EMPRISE_MAX) / 3 ? 0 : emprise > EMPRISE_MAX / 3 ? 1 : 2)
 
 export default function Combat() {
   const {
     stabilite, modifierStabilite, replis, ajouterRepli,
     archivesDisponibles, consommerArchive, qrScannes,
-    allerA, terminerCombat, notifier
+    allerA, allerAuNoeud, terminerCombat, notifier, combat
   } = useGame()
 
   const [emprise, setEmprise] = useState(EMPRISE_MAX)
@@ -33,8 +37,12 @@ export default function Combat() {
 
   useEffect(() => {
     sfx.demarrerCoeur()
+    musique.jouerBoss(0)
     return () => sfx.arreterCoeur()
   }, [])
+
+  // Le combat monte en intensite musicale a mesure que l'Emprise recule.
+  useEffect(() => { musique.jouerBoss(phaseDe(emprise)) }, [emprise])
 
   useEffect(() => { sfx.reglerCoeur(stabilite) }, [stabilite])
   useEffect(() => { finRef.current?.scrollIntoView({ behavior: 'smooth' }) }, [journal])
@@ -81,6 +89,7 @@ export default function Combat() {
   const conclure = (resultat) => {
     setTour('fin')
     sfx.arreterCoeur()
+    musique.arreter()
     terminerCombat(resultat)
     ecrire(
       'systeme',
@@ -88,7 +97,14 @@ export default function Combat() {
         ? 'La pièce reprend sa taille normale. Il est 2h41.'
         : 'Vous vous endormez habillé, la lumière allumée. La nuit passe quand même.'
     )
-    setTimeout(() => allerA(ECRAN.AUBE), 2600)
+    // Scene supplementaire sur un passage du recit (ex. le chemin secret de
+    // la branche E) : on reprend le recit la ou il s'etait arrete, victoire
+    // comme defaite - le combat ne cree pas de nouvelle fourche narrative.
+    const suite = combat?.suite
+    setTimeout(() => {
+      if (suite) allerAuNoeud(suite)
+      else allerA(ECRAN.AUBE)
+    }, 2600)
   }
 
   const frapper = (degats, texteEffet, gainStabilite = 0) => {
@@ -182,7 +198,7 @@ export default function Combat() {
       />
 
       <div className="combat__arene">
-        <Anxiete emprise={emprise} tremble={touchee} />
+        <Anxiete emprise={emprise} tremble={touchee} nom={combat?.boss} />
 
         <div className="combat__jauges">
           <Jauge

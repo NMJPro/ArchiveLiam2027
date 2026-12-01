@@ -3,6 +3,7 @@ import SceneVN from './SceneVN'
 import { useGame, NOEUDS } from '../store/useGame'
 import { metaLire } from '../store/sauvegarde'
 import { voix } from '../audio/voix'
+import { musique } from '../audio/musique'
 
 /**
  * Joue le noeud courant du recit (src/data/recit.json) avec la meme grammaire
@@ -22,6 +23,13 @@ export default function Recit() {
     else voix.arreter()
   }, [noeudId])
   useEffect(() => () => voix.arreter(), [])
+
+  // Musique d'ambiance ponctuelle d'un passage du recit (ex. le reve de la
+  // branche secrete). Se lance une fois ; reste en boucle tant que rien ne la
+  // change (pas besoin de repeter le champ sur chaque noeud qui suit).
+  useEffect(() => {
+    if (noeud?.musique) musique.jouerPiste(noeud.musique)
+  }, [noeudId])
 
   if (!noeud) return null
   const secretOuvert = metaLire().secret || flags.fragments_ok

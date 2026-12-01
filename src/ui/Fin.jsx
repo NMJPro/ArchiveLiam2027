@@ -1,5 +1,7 @@
+import { useEffect } from 'react'
 import { useGame, ECRAN } from '../store/useGame'
 import { sfx } from '../audio/sfx'
+import { musique } from '../audio/musique'
 
 const RESSOURCES = [
   ['1813', 'Ligne d’écoute gratuite (Belgique) · prévention du suicide et détresse morale'],
@@ -15,6 +17,13 @@ export default function Fin() {
   const retourTitre = useGame((s) => s.retourTitre)
   const nouvellePartie = useGame((s) => s.nouvellePartie)
   const couleur = useGame((s) => s.couleur)
+
+  // Sting « Game over » sur une fin qui n'est pas une victoire.
+  useEffect(() => {
+    if (fin && !fin.victoire) musique.jouerSting('game-over')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fin?.id])
+
   if (!fin) return null
 
   const explorer = () => {

@@ -1,0 +1,15 @@
+VIDEOS D'INTRO
+==============
+Placez ici deux fichiers :  intro_liam.mp4  puis  intro_clara.mp4
+Elles sont lues l'une apres l'autre au debut d'une NOUVELLE partie, avec un
+fondu enchaine entre les deux (pas de coupure brusque). Chaque video a son
+propre bouton "Passer" : sur celle de Liam, il mene directement a celle de
+Clara (jamais au jeu) ; sur celle de Clara, il demarre le recit.
+Volume gere par le menu Options.
+
+Si l'un des deux fichiers est absent ou ne peut pas etre lu, le jeu affiche
+les monologues de Liam puis de Clara en texte a la place.
+
+Les videos sources sont lourdes : utilisez compresser-video.bat (a la racine)
+pour les convertir (1280 px de large, H.264, AAC, demarrage rapide) avant de
+les placer ici.

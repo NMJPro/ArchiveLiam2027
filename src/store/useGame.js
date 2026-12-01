@@ -22,6 +22,9 @@ import { sfx } from '../audio/sfx'
 export const STABILITE_MAX = 100
 export const COULEUR_MAX = 100
 
+// En dessous de ce seuil, le sting « Manque de sante » avertit une seule fois.
+const SEUIL_STABILITE_BASSE = 25
+
 // Les ecrans qui se succedent dans le jeu.
 export const NOEUDS = RECIT.noeuds
 
@@ -114,9 +117,14 @@ export const useGame = create((set, get) => ({
   allerA: (ecran) => set({ ecran, panneau: null }),
 
   modifierStabilite: (delta) =>
-    set((s) => ({
-      stabilite: Math.max(0, Math.min(STABILITE_MAX, s.stabilite + delta))
-    })),
+    set((s) => {
+      const stabilite = Math.max(0, Math.min(STABILITE_MAX, s.stabilite + delta))
+      // Sting « Manque de sante » une seule fois au franchissement du seuil bas.
+      if (s.stabilite >= SEUIL_STABILITE_BASSE && stabilite < SEUIL_STABILITE_BASSE) {
+        sfx.jouerSting('manque-de-sante')
+      }
+      return { stabilite }
+    }),
 
   ajouterRepli: () => set((s) => ({ replis: s.replis + 1 })),
 
@@ -286,6 +294,18 @@ export const useGame = create((set, get) => ({
       n = NOEUDS[id]
     }
     if (!n) return
+    // Combat interactif (Combat.jsx) : scene supplementaire, p.ex. sur le
+    // chemin secret de la branche E. `n.suite` est ou reprendre le recit une
+    // fois le combat termine (victoire ou defaite : meme suite, cf. demande).
+    if (n.t === 'combat') {
+      set((s) => ({
+        combat: { boss: n.boss, suite: n.suite },
+        ecran: ECRAN.COMBAT,
+        recit: { ...(s.recit || {}), noeud: id },
+        objectif: null
+      }))
+      return
+    }
     const base = { combat: n.combat || null }
     if (n.t === 'carte') {
       set({ ...base, recit: { noeud: id, carteNoeud: id, pas: 0 } })
