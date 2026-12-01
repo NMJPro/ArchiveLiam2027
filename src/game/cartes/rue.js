@@ -197,7 +197,7 @@ export default {
       action: examiner(
         'L’interphone',
         'Douze noms, dont deux que vous ne connaissez pas. Le vôtre est écrit au marqueur sur un morceau de scotch : « LIAM ». C’est la première fois que vous le relisez depuis septembre.',
-        { photo: 'photos/interphone.jpg', couleur: 1 }
+        { photo: 'photos/interphone.jpg', couleur: 1, son: 'sonnette' }
       )
     },
     {

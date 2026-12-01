@@ -1,0 +1,32 @@
+MUSIQUES ET AMBIANCES
+======================
+Les fichiers doivent avoir des noms simples (sans espaces ni
+accents, pour eviter tout souci d'encodage d'URL) et sont references par
+src/audio/musique.js :
+
+  menu.mp3               <- Menu principal.mp3                (ecran titre)
+  exterieur.mp3           <- Extérieur.mp3                      (la place des Cadets)
+  batiment-a.mp3           <- Bâtiment A - rez-de-chaussée + étage 2.mp3  (info_rdc + info_etage)
+  ecole-rdc.mp3            <- école des cadets - rez de chaussée.mp3     (jv_rdc)
+  ecole-etage.mp3          <- école des cadets - 1er étage.mp3           (jv_etage)
+  archives.mp3             <- Salle des archives.mp3            (la map secrete "secret")
+
+  game-over.mp3           (sting, fin sans victoire)
+  manque-de-sante.mp3     (sting, la Stabilite passe sous 25)
+  sonnette.mp3             <- Sonnette.mp3             (sting, l'interphone de la place)
+  arcade.mp3               <- Son borne d'arcade.mp3   (sting, la borne d'arcade)
+
+Reserves pour le combat de boss sur le chemin secret (branche E) et les
+scenes avec Clara - pas encore branches dans le jeu (voir TODO du combat) :
+
+  boss-1.mp3, boss-2.mp3, boss-3.mp3  <- Chemin combat boss secret E (1/2/3).mp3
+  reve-e.mp3                           <- salle secrète rêve E.mp3
+  clara-taquine.mp3                    <- Discussion avec Clara taquine.mp3
+  clara-tranquille.mp3                 <- Discussion avec Clara tranquille.mp3
+
+Studio (la chambre de Liam) et le sous-sol de l'ecole des Cadets n'ont pas de
+piste dediee : ils gardent l'ambiance synthetisee de sfx.js (pluie / secret).
+
+Pour ajouter une nouvelle ambiance de lieu : deposer le fichier ici sous un
+nom simple, ajouter l'entree dans FICHIERS puis dans PISTE_PAR_CARTE (cle =
+l'id de la carte dans src/game/cartes/) au debut de src/audio/musique.js.

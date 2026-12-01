@@ -4,9 +4,13 @@
  * Le dossier decrit quatre familles de sons : notifications Discord, ambiance
  * realiste (pluie, frigo), sons psychologiques (battements de coeur) et petits
  * bips electroniques. On les approxime ici avec l'API Web Audio.
+ *
+ * Quand un lieu a une vraie piste enregistree (public/audio/musique/), on la
+ * joue a la place de l'ambiance synthetisee ci-dessous (voir musique.js).
  */
 
 import { contexte, sortie } from './moteur'
+import { musique } from './musique'
 
 let ambiance = null
 let coeur = null
@@ -36,6 +40,12 @@ function bip(freq, duree, { type = 'square', gain = 0.05, delai = 0 } = {}) {
 }
 
 export const sfx = {
+  // Son ponctuel enregistre (public/audio/musique/) ; passe-plat vers musique.js
+  // pour garder un seul point d'entree audio pour le reste du jeu.
+  jouerSting(nom) {
+    musique.jouerSting(nom)
+  },
+
   // Le doublet ascendant caracteristique d'une notification.
   notification() {
     bip(880, 0.09, { type: 'sine', gain: 0.07 })
@@ -146,9 +156,19 @@ export const sfx = {
   //   rue    - la place : pluie plus large, trafic lointain
   //   ecole  - les couloirs : neon, murmure, pluie derriere les vitres
   //   secret - un souffle grave, presque musical
-  demarrerAmbiance(type = 'pluie') {
+  //
+  // `carteId` (optionnel) permet de preferer une vraie piste enregistree pour
+  // ce lieu precis (musique.js) ; sans correspondance, on garde la synthese.
+  demarrerAmbiance(type = 'pluie', carteId) {
+    if (carteId && musique.aUneAmbiance(carteId)) {
+      sfx.arreterAmbianceSynthetisee()
+      musique.jouerAmbianceCarte(carteId)
+      ambiance = { type: 'reel', carteId }
+      return
+    }
+    musique.arreter()
     if (ambiance && ambiance.type === type) return
-    sfx.arreterAmbiance()
+    sfx.arreterAmbianceSynthetisee()
     const c = audio()
     const profils = {
       pluie: { bruit: [2400, 0.4, 0.02], osc: [58, 'sine', 0.03] },
@@ -185,14 +205,23 @@ export const sfx = {
     ambiance = { type, bruit, osc }
   },
 
-  arreterAmbiance() {
-    if (!ambiance) return
+  // Coupe l'ambiance synthetisee (bruit + oscillateur) seulement ; appelee en
+  // interne avant de (re)demarrer, synthetisee ou reelle.
+  arreterAmbianceSynthetisee() {
+    if (!ambiance || ambiance.type === 'reel') return
     try {
       ambiance.bruit.stop()
       ambiance.osc.stop()
     } catch (e) {
       /* deja arrete */
     }
+    ambiance = null
+  },
+
+  // Coupe toute ambiance en cours, synthetisee ou reelle (fondu).
+  arreterAmbiance() {
+    sfx.arreterAmbianceSynthetisee()
+    musique.arreter()
     ambiance = null
   },
 

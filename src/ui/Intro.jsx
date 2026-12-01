@@ -7,24 +7,35 @@ import INTRO from '../data/intro.json'
 import { debloquerAudio, sfx } from '../audio/sfx'
 
 /**
- * Nouvelle partie : avertissement de contenu, puis video d'introduction
- * (public/video/intro.mp4). Si la video est absente ou ne peut pas etre lue,
- * le texte des deux videos (Liam, Clara) est joue en dialogues a la place.
+ * Nouvelle partie : avertissement de contenu, puis les deux videos
+ * d'introduction (public/video/intro_liam.mp4 puis intro_clara.mp4), lues
+ * l'une apres l'autre avec un fondu enchaine (pas de coupure brusque).
+ * Chaque video a son propre bouton « Passer » : sur la premiere, il mene a
+ * la seconde (jamais directement au jeu) ; sur la seconde, il demarre le
+ * recit. Si une video est absente ou ne peut pas etre lue, le texte des deux
+ * monologues (Liam, Clara) est joue en dialogues a la place.
  */
+const VIDEOS = ['video/intro_liam.mp4', 'video/intro_clara.mp4']
+
 export default function Intro() {
   const [etape, setEtape] = useState('avertissement') // avertissement | video | texte
+  const [index, setIndex] = useState(0) // 0 = video de Liam, 1 = video de Clara
   const [i, setI] = useState(0)
   const demarrerRecit = useGame((s) => s.demarrerRecit)
-  const ref = useRef(null)
+  const refLiam = useRef(null)
+  const refClara = useRef(null)
+  const refs = [refLiam, refClara]
 
-  // Le volume de la video suit les reglages, en direct.
+  // Le volume des videos suit les reglages, en direct.
   const muet = useReglages((r) => r.muet)
   const general = useReglages((r) => r.general)
   useEffect(() => {
-    if (ref.current) {
-      ref.current.volume = volume('general')
-      ref.current.muted = muet
-    }
+    refs.forEach((r) => {
+      if (r.current) {
+        r.current.volume = volume('general')
+        r.current.muted = muet
+      }
+    })
   }, [muet, general, etape])
 
   const commencer = () => {
@@ -33,6 +44,18 @@ export default function Intro() {
     setEtape('video')
   }
   const terminer = () => demarrerRecit()
+
+  // Passage fluide de la video de Liam a celle de Clara : on la (re)lance
+  // avant le fondu, pour qu'elle soit deja en mouvement une fois visible.
+  const passerAClara = () => {
+    setIndex(1)
+    refLiam.current?.pause()
+    const clara = refClara.current
+    if (clara) {
+      clara.currentTime = 0
+      clara.play().catch(() => {})
+    }
+  }
 
   if (etape === 'avertissement') {
     return (
@@ -69,22 +92,41 @@ export default function Intro() {
   }
 
   if (etape === 'video') {
+    const onLoaded = (e) => {
+      e.currentTarget.volume = volume('general')
+      e.currentTarget.muted = useReglages.getState().muet
+    }
     return (
       <div className="intro intro--video">
-        <video
-          ref={ref}
-          className="intro__video"
-          src={fichier('video/intro.mp4')}
-          autoPlay
-          playsInline
-          onLoadedMetadata={(e) => {
-            e.currentTarget.volume = volume('general')
-            e.currentTarget.muted = useReglages.getState().muet
-          }}
-          onEnded={terminer}
-          onError={() => setEtape('texte')}
-        />
-        <button className="intro__passer" onClick={terminer}>PASSER L’INTRO ›</button>
+        <div className="intro__scene">
+          <video
+            ref={refLiam}
+            className={`intro__video ${index === 0 ? 'intro__video--actif' : ''}`}
+            src={fichier(VIDEOS[0])}
+            autoPlay
+            playsInline
+            preload="auto"
+            onLoadedMetadata={onLoaded}
+            onEnded={passerAClara}
+            onError={() => setEtape('texte')}
+          />
+          <video
+            ref={refClara}
+            className={`intro__video ${index === 1 ? 'intro__video--actif' : ''}`}
+            src={fichier(VIDEOS[1])}
+            playsInline
+            preload="auto"
+            onLoadedMetadata={onLoaded}
+            onEnded={terminer}
+            onError={() => setEtape('texte')}
+          />
+        </div>
+        {index === 0 && (
+          <button className="intro__passer" onClick={passerAClara}>PASSER ›</button>
+        )}
+        {index === 1 && (
+          <button className="intro__passer" onClick={terminer}>PASSER L’INTRO ›</button>
+        )}
       </div>
     )
   }

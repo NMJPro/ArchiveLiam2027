@@ -88,7 +88,12 @@
 }
 .intro__surtitre { font-family: $pixel; font-size: 12px; letter-spacing: 3px; text-align: center; margin: 0; }
 .intro__petit { opacity: .75; font-size: 12px; }
-.intro__video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+.intro__scene { position: relative; width: 100%; height: 100%; }
+.intro__video {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000;
+  opacity: 0; transition: opacity .7s ease; pointer-events: none;
+  &--actif { opacity: 1; pointer-events: auto; }
+}
 .intro__passer {
   position: absolute; right: 18px; bottom: 18px; z-index: 5;
   padding: 8px 14px; font-family: $pixel; font-size: 9px; color: $blanc;

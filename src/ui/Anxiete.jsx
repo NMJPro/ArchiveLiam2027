@@ -5,7 +5,7 @@
  * par une masse d'encre animee : c'est fidele a la charte noir et blanc, et ca
  * evite de lui donner un visage - elle n'est pas un monstre, c'est un etat.
  */
-export default function Anxiete({ emprise, tremble }) {
+export default function Anxiete({ emprise, tremble, nom = 'L’ANXIÉTÉ DÉPRESSIVE' }) {
   // Elle se retracte a mesure qu'on la fait reculer.
   const echelle = 0.62 + (emprise / 100) * 0.38
 
@@ -14,7 +14,7 @@ export default function Anxiete({ emprise, tremble }) {
       className={`anxiete ${tremble ? 'anxiete--touchee' : ''}`}
       style={{ transform: `scale(${echelle})` }}
     >
-      <svg viewBox="0 0 320 320" className="anxiete__svg" aria-label="L’Anxiété Dépressive">
+      <svg viewBox="0 0 320 320" className="anxiete__svg" aria-label={nom}>
         <defs>
           <filter id="encre">
             <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="3" seed="7">
@@ -42,7 +42,7 @@ export default function Anxiete({ emprise, tremble }) {
         <ellipse cx="190" cy="146" rx="11" ry="17" fill="#fff" opacity="0.9" />
       </svg>
 
-      <div className="anxiete__nom">L’ANXIÉTÉ DÉPRESSIVE</div>
+      <div className="anxiete__nom">{nom}</div>
     </div>
   )
 }

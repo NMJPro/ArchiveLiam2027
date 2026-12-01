@@ -22,6 +22,29 @@ let courant = null
 let indisponibles = new Set() // identifiants sans fichier (evite de re-essayer)
 let jeton = 0
 
+/**
+ * Libere completement un <audio> qu'on abandonne.
+ *
+ * Un `new Audio()` garde son decodeur (un "WebMediaPlayer") vivant tant que
+ * rien ne l'y force explicitement - un simple `.pause()`, ou l'oubli pur et
+ * simple de la reference, ne le rend qu'au prochain passage du ramasse-
+ * miettes. Comme chaque ligne tente jusqu'a 4 formats (mp3/ogg/m4a/wav) et
+ * que la plupart des identifiants n'ont pas de fichier du tout, un
+ * parcours un peu rapide du recit cree des centaines d'elements abandonnes
+ * d'un coup et finit par saturer la limite de lecteurs du navigateur
+ * ("too many WebMediaPlayers"). On retire donc la source et on detache les
+ * ecouteurs des qu'un essai est abandonne, pour que Chrome le libere tout
+ * de suite plutot que d'attendre le GC.
+ */
+function liberer(a) {
+  if (!a) return
+  a.onerror = null
+  a.onended = null
+  a.pause()
+  a.removeAttribute('src')
+  a.load()
+}
+
 export const voix = {
   /** Joue la voix-off d'une ligne. Retourne une promesse resolue quand elle finit (ou immediatement si absente). */
   jouer(id, { surFin } = {}) {
@@ -31,7 +54,8 @@ export const voix = {
     if (!r.voixAuto) return Promise.resolve(false)
     const mon = ++jeton
     return new Promise((resolve) => {
-      const essayer = (i) => {
+      const essayer = (i, precedent) => {
+        liberer(precedent)
         if (mon !== jeton) return resolve(false)
         if (i >= FORMATS.length) {
           indisponibles.add(id)
@@ -39,7 +63,7 @@ export const voix = {
         }
         const a = new Audio(`${base()}${id}.${FORMATS[i]}`)
         a.volume = volume('voix')
-        a.onerror = () => essayer(i + 1)
+        a.onerror = () => essayer(i + 1, a)
         a.onended = () => {
           if (courant === a) courant = null
           surFin?.()
@@ -48,20 +72,20 @@ export const voix = {
         a.play()
           .then(() => {
             if (mon !== jeton) {
-              a.pause()
+              liberer(a)
               return resolve(false)
             }
             courant = a
           })
-          .catch(() => essayer(i + 1))
+          .catch(() => essayer(i + 1, a))
       }
-      essayer(0)
+      essayer(0, null)
     })
   },
   arreter() {
     jeton++
     if (courant) {
-      courant.pause()
+      liberer(courant)
       courant = null
     }
   },

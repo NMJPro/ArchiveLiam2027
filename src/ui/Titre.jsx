@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useGame } from '../store/useGame'
 import { derniere } from '../store/sauvegarde'
 import { debloquerAudio, sfx } from '../audio/sfx'
+import { musique } from '../audio/musique'
 
 export default function Titre() {
   const nouvellePartie = useGame((s) => s.nouvellePartie)
@@ -9,8 +10,16 @@ export default function Titre() {
   const ouvrirMenu = useGame((s) => s.ouvrirMenu)
   const [derniereSauv] = useState(() => derniere())
 
+  // Musique du menu principal. Si le navigateur bloque encore la lecture
+  // (aucun geste utilisateur), le premier clic (go()) la relance.
+  useEffect(() => {
+    musique.jouerMenu()
+    return () => musique.arreter()
+  }, [])
+
   const go = (f) => () => {
     debloquerAudio() // le son a besoin d'un geste utilisateur
+    musique.jouerMenu()
     sfx.valider()
     f()
   }
