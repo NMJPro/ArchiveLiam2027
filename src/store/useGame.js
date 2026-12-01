@@ -1,7 +1,10 @@
 import { create } from 'zustand'
 import { ARCHIVES, SEUIL_SECRET } from '../data/archives'
 import { QUETES } from '../data/quetes'
-import { BRANCHES } from '../data/branches'
+import RECIT from '../data/recit.json'
+import { ecrire, lire, metaLire, metaEcrire, apercuDe } from './sauvegarde'
+import { position } from '../game/position'
+import { voix } from '../audio/voix'
 import { sfx } from '../audio/sfx'
 
 /**
@@ -20,7 +23,12 @@ export const STABILITE_MAX = 100
 export const COULEUR_MAX = 100
 
 // Les ecrans qui se succedent dans le jeu.
+export const NOEUDS = RECIT.noeuds
+
 export const ECRAN = {
+  INTRO: 'intro', // avertissement + video d'introduction
+  RECIT: 'recit', // le recit (dialogues, narration, choix) - plein ecran
+  FIN: 'fin', // fin d'un parcours : ressources d'aide + code
   TITRE: 'titre',
   PROLOGUE: 'prologue',
   CARTE: 'carte', // n'importe quelle map : studio, rue, ecoles, secret
@@ -74,12 +82,29 @@ const etatInitial = {
   couleur: 0,
   evenementCouleur: 0, // incremente a chaque gain : declenche l'eclat visuel
 
+  /* ---- recit ---- */
+  recit: null, // { noeud, carteNoeud, pas }
+  objectif: null, // { carte, x, y, label, id } : ou aller sur la map
+  combat: null, // { boss, emp } : jauge d'Emprise pendant un combat scripte
+  fin: null, // { victoire, code }
+  archivesNoms: {}, // archives du recit : { id: nom }
+  menu: null, // null | 'pause' | 'options' | 'sauver' | 'charger'
+  menuOrigine: null, // d'ou le menu a ete ouvert ('titre' | 'jeu')
+  reprise: null, // position a restaurer apres un chargement
+
   /* ---- progression ---- */
   flags: {}, // drapeaux poses par les maps et les dialogues
-  quetesFaites: [],
-  branches: {}, // { A: { finie: true } }
-  brancheActive: null // { id, noeud }
+  quetesFaites: []
 }
+
+const slug = (t) =>
+  't_' + t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40)
+
+/** Champs conserves dans une sauvegarde. */
+const CHAMPS = [
+  'stabilite', 'replis', 'archives', 'archivesUtilisees', 'choix', 'qrScannes', 'phase', 'carte',
+  'entree', 'visites', 'couleur', 'flags', 'quetesFaites', 'recit', 'objectif', 'combat', 'archivesNoms'
+]
 
 let idNotif = 0
 
@@ -229,39 +254,181 @@ export const useGame = create((set, get) => ({
     })),
 
   /* ---------------------------------------------------------------- */
-  /* Embranchements                                                    */
+  /* Recit : le moteur d'histoire                                       */
+  /*                                                                    */
+  /* Le recit est un graphe de noeuds (src/data/recit.json) :           */
+  /*   n  narration        d  dialogue          choix  choix du joueur   */
+  /*   carte  deplacement sur une map, etape par etape (objectifs)       */
+  /*   objets  archives ramassees               fin  fin d'un parcours   */
   /* ---------------------------------------------------------------- */
 
-  lancerBranche: (id) =>
+  /** Nouvelle partie : on repart de zero, puis intro. */
+  nouvellePartie: () => {
+    voix.arreter()
+    set({ ...etatInitial, phase: 'jour', notifications: [], ecran: ECRAN.INTRO, menu: null, archivesNoms: {} })
+  },
+
+  /** Fin de l'intro : le jeu commence dans le studio, a 14h12. */
+  demarrerRecit: () => {
     set({
-      brancheActive: { id, noeud: BRANCHES[id].depart },
-      ecran: ECRAN.BRANCHE,
-      panneau: null
-    }),
+      carte: 'studio', entree: 'depart', visites: ['studio'], phase: 'sombre',
+      ecran: ECRAN.RECIT, recit: { noeud: RECIT.depart }, menu: null
+    })
+  },
 
-  avancerBranche: (noeud) =>
-    set((s) => ({ brancheActive: { ...s.brancheActive, noeud } })),
-
-  /**
-   * Fin d'un parcours. `retry` : le joueur est parti avant la fin, la branche
-   * reste disponible. Sinon elle est consideree comme vecue.
-   */
-  terminerBranche: (fin = {}) => {
-    const b = get().brancheActive
-    if (!b) return
-    if (fin.retry) {
-      set({ brancheActive: null, ecran: ECRAN.CARTE })
+  /** Passe au noeud `id`, en appliquant les effets des noeuds « silencieux ». */
+  allerAuNoeud: (id) => {
+    let n = NOEUDS[id]
+    let garde = 0
+    while (n && n.t === 'objets' && garde++ < 20) {
+      n.liste.forEach((nom) => get().collecterArchiveRecit(nom))
+      id = n.suite
+      n = NOEUDS[id]
+    }
+    if (!n) return
+    const base = { combat: n.combat || null }
+    if (n.t === 'carte') {
+      set({ ...base, recit: { noeud: id, carteNoeud: id, pas: 0 } })
+      get().lancerPas()
+      get().sauvegarderAuto()
       return
     }
-    const def = BRANCHES[b.id]
-    set((s) => ({
-      branches: { ...s.branches, [b.id]: { finie: true, noeud: b.noeud } },
-      brancheActive: null
-    }))
-    if (fin.flag) get().poserFlag(fin.flag)
-    get().poserFlag(`branche_${b.id}_finie`)
-    get().gagnerCouleur(def.recompense, def.titre)
-    set({ ecran: b.id === 'D' ? ECRAN.EPILOGUE : ECRAN.CARTE })
+    if (n.t === 'fin') {
+      const meta = metaLire()
+      if (!meta.fins.includes(id)) meta.fins.push(id)
+      meta.secret = true
+      metaEcrire(meta)
+      if (n.victoire) get().gagnerCouleur(40, 'Un parcours accompli')
+      set({ ...base, recit: { ...(get().recit || {}), noeud: id }, fin: { victoire: n.victoire, code: n.code, id }, ecran: ECRAN.FIN, objectif: null })
+      return
+    }
+    if (n.t === 'pas_fin') {
+      get().finirPas()
+      return
+    }
+    set((s) => ({ ...base, ecran: ECRAN.RECIT, recit: { ...(s.recit || {}), noeud: id }, objectif: null }))
+  },
+
+  /** Suite lineaire. */
+  suiteRecit: () => {
+    const n = NOEUDS[get().recit?.noeud]
+    if (n?.suite) get().allerAuNoeud(n.suite)
+  },
+
+  choisirRecit: (c) => {
+    if (c.couleur) get().gagnerCouleur(c.couleur, 'Un bon choix')
+    if (c.branche && !get().flags.parcours) set((s) => ({ flags: { ...s.flags, parcours: c.branche } }))
+    get().enregistrerChoix({ noeud: get().recit?.noeud, texte: c.texte, branche: c.branche })
+    get().allerAuNoeud(c.suite)
+    get().sauvegarderAuto()
+  },
+
+  /** Les objets du recit rejoignent les Archives (et la Couleur). */
+  collecterArchiveRecit: (nom) => {
+    const id = slug(nom)
+    if (!ARCHIVES[id]) ARCHIVES[id] = { titre: nom, icone: '▫', texte: 'Un objet de plus dans les archives de Liam.', combat: null }
+    set((s) => ({ archivesNoms: { ...s.archivesNoms, [id]: nom } }))
+    get().collecterArchive(id)
+  },
+
+  /* ---- etapes de deplacement ---- */
+
+  lancerPas: () => {
+    const { recit } = get()
+    const n = NOEUDS[recit.carteNoeud]
+    const p = n.pas[recit.pas]
+    if (!p) return get().finirDeplacement()
+    const s = get()
+    const meme = s.carte === p.carte
+    set({
+      objectif: { carte: p.carte, x: p.x, y: p.y, label: p.label, id: `${recit.carteNoeud}:${recit.pas}` },
+      ecran: ECRAN.CARTE,
+      phase: p.carte === 'studio' ? 'sombre' : 'jour',
+      carte: p.carte,
+      entree: meme ? s.entree : n.entree && recit.pas === 0 ? n.entree : { studio: 'depart', rue: 'immeuble', info_rdc: 'rue', info_etage: 'escalier', secret: 'depart' }[p.carte],
+      visites: s.visites.includes(p.carte) ? s.visites : [...s.visites, p.carte],
+      titreCarte: recit.pas === 0 ? n.titre : null
+    })
+  },
+
+  /** Le joueur est arrive a l'objectif : on joue le contenu de l'etape. */
+  validerObjectif: () => {
+    const { recit, objectif } = get()
+    if (!objectif || !recit) return
+    const n = NOEUDS[recit.carteNoeud]
+    const p = n.pas[recit.pas]
+    set({ objectif: null })
+    sfx.valider()
+    if (p.debut) get().allerAuNoeud(p.debut)
+    else get().finirPas()
+  },
+
+  finirPas: () => {
+    const { recit } = get()
+    if (!recit?.carteNoeud) return
+    set({ recit: { ...recit, pas: recit.pas + 1 } })
+    const n = NOEUDS[recit.carteNoeud]
+    if (recit.pas + 1 >= n.pas.length) get().finirDeplacement()
+    else get().lancerPas()
+  },
+
+  finirDeplacement: () => {
+    const { recit } = get()
+    const n = NOEUDS[recit.carteNoeud]
+    set({ objectif: null, recit: { noeud: recit.carteNoeud } })
+    if (n.suite) get().allerAuNoeud(n.suite)
+  },
+
+  /* ---------------------------------------------------------------- */
+  /* Sauvegarde / chargement                                            */
+  /* ---------------------------------------------------------------- */
+
+  instantane: () => {
+    const s = get()
+    const o = {}
+    CHAMPS.forEach((k) => (o[k] = s[k]))
+    o.ecran = s.ecran === ECRAN.RECIT ? ECRAN.RECIT : ECRAN.CARTE
+    if (s.ecran === ECRAN.CARTE) o.reprise = { x: position.x, y: position.y, dir: position.dir }
+    return o
+  },
+
+  peutSauver: () => [ECRAN.CARTE, ECRAN.RECIT].includes(get().ecran),
+
+  sauver: (slot) => {
+    if (!get().peutSauver()) return false
+    const s = get()
+    const lieu = s.objectif?.label ? `Objectif : ${s.objectif.label}` : s.ecran === ECRAN.RECIT ? 'Dans le récit' : 'Exploration'
+    const ok = ecrire(slot, get().instantane(), apercuDe(s, lieu))
+    if (ok && slot !== 'auto') get().notifier({ titre: 'Partie sauvegardée', corps: slot === 'auto' ? '' : `Emplacement ${slot}`, type: 'info' })
+    return ok
+  },
+
+  sauvegarderAuto: () => {
+    if (get().peutSauver()) get().sauver('auto')
+  },
+
+  charger: (slot) => {
+    const d = lire(slot)
+    if (!d) return false
+    voix.arreter()
+    const e = d.etat
+    // restaure les archives du recit
+    Object.entries(e.archivesNoms || {}).forEach(([id, nom]) => {
+      if (!ARCHIVES[id]) ARCHIVES[id] = { titre: nom, icone: '▫', texte: 'Un objet de plus dans les archives de Liam.', combat: null }
+    })
+    set({ ...etatInitial, ...e, notifications: [], panneau: null, menu: null, fin: null, interaction: null })
+    if (get().ecran === ECRAN.CARTE && get().recit?.carteNoeud && !get().objectif) get().lancerPas()
+    return true
+  },
+
+  ouvrirMenu: (menu, origine) =>
+    set((s) => ({ menu, menuOrigine: origine || s.menuOrigine || (s.ecran === ECRAN.TITRE ? 'titre' : 'jeu') })),
+  fermerMenu: () => set({ menu: null }),
+
+  retourTitre: () => {
+    voix.arreter()
+    sfx.arreterAmbiance()
+    set({ ecran: ECRAN.TITRE, menu: null, panneau: null, fin: null, combat: null })
   },
 
   /* ---------------------------------------------------------------- */

@@ -129,7 +129,7 @@ function Qr({ s }) {
 }
 
 function Lieux({ s }) {
-  const peutVoyager = s.phase === 'jour' && s.ecran === ECRAN.CARTE
+  const peutVoyager = s.phase !== 'nuit' && s.ecran === ECRAN.CARTE
   const aller = (id) => {
     sfx.porte()
     s.fermerPanneau()

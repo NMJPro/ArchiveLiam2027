@@ -129,8 +129,8 @@ export default {
   ],
 
   // La nuit, la piece se referme autour de Liam. Le jour, elle respire.
-  ombre: (s) => (s.phase === 'nuit' ? 0.5 + (1 - s.stabilite / 100) * 0.45 : 0.06 + (1 - s.stabilite / 100) * 0.3),
-  lueur: (s) => (s.phase === 'nuit' ? { x: 806, y: 150, taille: 430 } : null),
+  ombre: (s) => (s.phase !== 'jour' ? 0.5 + (1 - s.stabilite / 100) * 0.45 : 0.06 + (1 - s.stabilite / 100) * 0.3),
+  lueur: (s) => (s.phase !== 'jour' ? { x: 806, y: 150, taille: 430 } : null),
 
   entrees: {
     depart: { x: 480, y: 400, dir: 'bas' },
@@ -146,7 +146,7 @@ export default {
       w: 100,
       h: 26,
       label: 'LA RUE',
-      si: (s) => s.phase === 'jour',
+      si: (s) => s.phase !== 'nuit',
       vers: 'rue',
       entree: 'immeuble'
     }
@@ -167,7 +167,7 @@ export default {
       x: 806,
       y: 214,
       label: 'L’ordinateur',
-      si: (s) => s.phase === 'jour',
+      si: (s) => s.phase !== 'nuit',
       action: examiner(
         'L’ordinateur',
         'Éteint. Le ventilateur ne tourne plus. Pour la première fois depuis longtemps, la pièce n’a pas de lumière bleue.'

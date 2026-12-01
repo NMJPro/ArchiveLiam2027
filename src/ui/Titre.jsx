@@ -1,13 +1,18 @@
-import { useGame, ECRAN } from '../store/useGame'
+import { useState } from 'react'
+import { useGame } from '../store/useGame'
+import { derniere } from '../store/sauvegarde'
 import { debloquerAudio, sfx } from '../audio/sfx'
 
 export default function Titre() {
-  const allerA = useGame((s) => s.allerA)
+  const nouvellePartie = useGame((s) => s.nouvellePartie)
+  const charger = useGame((s) => s.charger)
+  const ouvrirMenu = useGame((s) => s.ouvrirMenu)
+  const [derniereSauv] = useState(() => derniere())
 
-  const demarrer = () => {
+  const go = (f) => () => {
     debloquerAudio() // le son a besoin d'un geste utilisateur
     sfx.valider()
-    allerA(ECRAN.PROLOGUE)
+    f()
   }
 
   return (
@@ -21,10 +26,22 @@ export default function Titre() {
           Un récit sur la solitude, le deuil,<br />et ce que valent les liens qu’on tisse en ligne.
         </p>
 
-        <button className="titre__start" onClick={demarrer}>START</button>
+        <div className="titre__menu">
+          <button className="titre__start" onClick={go(nouvellePartie)}>NOUVELLE PARTIE</button>
+          <button
+            className="titre__option"
+            disabled={!derniereSauv}
+            onClick={go(() => charger(derniereSauv.id))}
+            title={derniereSauv ? 'Reprendre la dernière sauvegarde' : 'Aucune sauvegarde'}
+          >
+            CONTINUER
+          </button>
+          <button className="titre__option" onClick={go(() => ouvrirMenu('charger', 'titre'))}>CHARGER UNE PARTIE</button>
+          <button className="titre__option" onClick={go(() => ouvrirMenu('options', 'titre'))}>OPTIONS</button>
+        </div>
 
         <p className="titre__commandes si-clavier">
-          Flèches / ZQSD : se déplacer · Maj : courir · Espace : interagir · J : journal
+          Flèches / ZQSD : se déplacer · Maj : courir · Espace : interagir · J : journal · Échap : menu · M : muet · +/- : volume
         </p>
         <p className="titre__commandes si-doigt">
           Croix directionnelle pour se déplacer · OK pour interagir
@@ -32,9 +49,9 @@ export default function Titre() {
       </div>
 
       <div className="titre__avertissement">
-        <strong>Avant de commencer.</strong> Ce prototype parle d’isolement, de deuil et
-        d’anxiété. Rien n’y est graphique, mais si le sujet vous touche de près, vous
-        pouvez arrêter à tout moment. Des ressources réelles sont rappelées à la fin.
+        <strong>Avant de commencer.</strong> Ce jeu parle d’isolement, de deuil et
+        d’anxiété. Si le sujet vous touche de près, vous pouvez arrêter à tout moment.
+        Des ressources réelles sont rappelées à la fin de chaque parcours.
       </div>
 
       <div className="titre__pied">

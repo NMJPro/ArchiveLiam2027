@@ -6,14 +6,13 @@
  * bips electroniques. On les approxime ici avec l'API Web Audio.
  */
 
-let ctx = null
+import { contexte, sortie } from './moteur'
+
 let ambiance = null
 let coeur = null
 
 function audio() {
-  if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)()
-  if (ctx.state === 'suspended') ctx.resume()
-  return ctx
+  return contexte()
 }
 
 // Le navigateur exige un geste utilisateur avant de laisser jouer du son.
@@ -31,7 +30,7 @@ function bip(freq, duree, { type = 'square', gain = 0.05, delai = 0 } = {}) {
   vol.gain.setValueAtTime(0, t)
   vol.gain.linearRampToValueAtTime(gain, t + 0.008)
   vol.gain.exponentialRampToValueAtTime(0.0001, t + duree)
-  osc.connect(vol).connect(c.destination)
+  osc.connect(vol).connect(sortie('effets'))
   osc.start(t)
   osc.stop(t + duree + 0.02)
 }
@@ -77,7 +76,7 @@ export const sfx = {
     filtre.frequency.value = 900
     vol.gain.value = 0.16
     src.buffer = buf
-    src.connect(filtre).connect(vol).connect(c.destination)
+    src.connect(filtre).connect(vol).connect(sortie('effets'))
     src.start()
   },
 
@@ -125,7 +124,7 @@ export const sfx = {
     f.frequency.value = 420
     v.gain.value = 0.18
     src.buffer = buf
-    src.connect(f).connect(v).connect(c.destination)
+    src.connect(f).connect(v).connect(sortie('effets'))
     src.start()
     bip(140, 0.12, { type: 'triangle', gain: 0.05, delai: 0.18 })
   },
@@ -179,8 +178,8 @@ export const sfx = {
     const volOsc = c.createGain()
     volOsc.gain.value = vo
 
-    bruit.connect(filtre).connect(volBruit).connect(c.destination)
-    osc.connect(volOsc).connect(c.destination)
+    bruit.connect(filtre).connect(volBruit).connect(sortie('musique'))
+    osc.connect(volOsc).connect(sortie('musique'))
     bruit.start()
     osc.start()
     ambiance = { type, bruit, osc }

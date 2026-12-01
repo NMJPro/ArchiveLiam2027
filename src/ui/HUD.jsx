@@ -23,7 +23,7 @@ export default function HUD() {
   const { stabilite, couleur, archives, interaction, ouvrirPanneau, panneau, phase, carte } = s
   const pct = Math.max(0, Math.min(100, (stabilite / STABILITE_MAX) * 100))
   const pctC = Math.max(0, Math.min(100, (couleur / COULEUR_MAX) * 100))
-  const objectif = phase === 'jour' ? objectifCourant(s) : null
+  const objectif = phase !== 'nuit' && !s.objectif ? objectifCourant(s) : null
   const lieu = CARTES[carte]?.nom
 
   if (panneau) return null
@@ -72,7 +72,7 @@ export default function HUD() {
         </div>
       )}
 
-      {phase === 'jour' && lieu && <div className="lieu">{lieu}</div>}
+      {phase !== 'nuit' && lieu && <div className="lieu">{lieu}</div>}
 
       {interaction && (
         <div className="invite">

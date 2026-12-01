@@ -74,20 +74,13 @@ export const entrer = (carte, entree = 'depart') => () => {
 }
 
 /** Declencher un embranchement. `si` : condition ; `refus` : message sinon. */
-export const branche = (id, { si, refus, deja } = {}) => () => {
+export const branche = (id, { deja } = {}) => () => {
+  // Les embranchements sont desormais portes par le recit (src/data/recit.json) :
+  // ici le personnage n'est plus qu'une rencontre d'ambiance, qui compte pour les quetes.
   const j = jeu()
-  if (j.branches[id]?.finie) {
-    sfx.survol()
-    j.ouvrirPanneau({ type: 'texte', titre: deja?.titre || 'Déjà vécu', corps: deja?.corps || 'Vous y êtes déjà passé.' })
-    return
-  }
-  if (si && !si(j)) {
-    sfx.refus()
-    j.ouvrirPanneau({ type: 'texte', titre: refus?.titre || 'Pas maintenant', corps: refus?.corps || '…' })
-    return
-  }
-  sfx.valider()
-  j.lancerBranche(id)
+  sfx.survol()
+  j.ouvrirPanneau({ type: 'texte', titre: deja?.titre || '…', corps: deja?.corps || '…' })
+  j.poserFlag(`branche_${id}_finie`)
 }
 
 /** Le plan mural de la map courante : Mappedin 3D + Google Maps. */

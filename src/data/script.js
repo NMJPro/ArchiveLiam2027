@@ -17,10 +17,20 @@ export const PERSONNAGES = {
   // silhouette (SVG, couleur d'accent) tient la place - elle se colorie, elle
   // aussi, avec le reste du monde. Remplacer par des planches : ajouter
   // `dossier: 'hanna'` et supprimer `silhouette`.
-  hanna: { nom: 'Hanna - Service Inclusif', silhouette: true, teinte: '#1aa6a0', cheveux: '#5a3a28' },
-  nathan: { nom: 'Nathan', silhouette: true, teinte: '#2b5db8', cheveux: '#3a2a1a' },
-  vinck: { nom: 'Mme Vinck', silhouette: true, teinte: '#d8322c', cheveux: '#b5b5b5' },
-  archiviste: { nom: 'L’Archiviste', silhouette: true, teinte: '#6a4fb0', cheveux: '#ffffff', halo: true }
+  hanna: { nom: 'Le conseiller - Service Inclusif', dossier: 'conseiller' },
+  nathan: { nom: 'Nathan', dossier: 'nathan' },
+  vinck: { nom: 'Mme Vinck', dossier: 'prof' },
+  archiviste: { nom: 'L’Archiviste', dossier: 'archiviste' },
+
+  // Personnages du recit (cf. src/data/recit.json)
+  conseiller: { nom: 'Le conseiller de l’ESI', dossier: 'conseiller' },
+  prof: { nom: 'La professeure', dossier: 'prof' },
+  grandmere: { nom: 'Grand-mère', dossier: 'grandmere' },
+  double: { nom: 'Le Double', dossier: 'double' },
+  ombre: { nom: 'La Silhouette', dossier: 'ombre' },
+  peur: { nom: 'La Silhouette de la Peur', dossier: 'peur' },
+  ecoutant: { nom: 'L’écoutant du 1813', silhouette: true, teinte: '#2b5db8', cheveux: '#3a2a1a' },
+  policier: { nom: 'L’opérateur de police', silhouette: true, teinte: '#2a2f55', cheveux: '#111111' }
 }
 
 /* ------------------------------------------------------------------ */
