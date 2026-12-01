@@ -158,11 +158,11 @@ export default {
       x: 690,
       y: 190,
       dir: 'bas',
-      label: 'Hanna - Service Inclusif',
+      label: 'Le conseiller - Service Inclusif',
       apparence: { cheveux: '#5a3a28', haut: '#1aa6a0', longs: true },
       action: branche('A', {
         deja: {
-          titre: 'Hanna',
+          titre: 'Le conseiller',
           corps: 'Ça va ? Je suis là jeudi. Et le reste de la semaine aussi, si tu changes d’avis. La porte reste ouverte.'
         }
       })

@@ -1,5 +1,7 @@
 import Phaser from 'phaser'
-import { creerTexture, SPRITES_LIAM, SPRITE_QR, SPRITE_CHAT, genererPNJ } from './pixels'
+import { creerTexture, SPRITE_QR, SPRITE_CHAT } from './pixels'
+import { chargerLPC, choisirLPC, frameLPC, ECHELLE_LPC } from './lpc'
+import { position } from './position'
 import { useGame, ECRAN } from '../store/useGame'
 import { tactile, reinitialiserTactile } from './tactile'
 import { sfx } from '../audio/sfx'
@@ -30,9 +32,7 @@ export default class MapScene extends Phaser.Scene {
   }
 
   preload() {
-    Object.entries(SPRITES_LIAM).forEach(([cle, lignes]) => {
-      if (!this.textures.exists(cle)) creerTexture(this, cle, lignes)
-    })
+    chargerLPC(this)
     if (!this.textures.exists('qr')) creerTexture(this, 'qr', SPRITE_QR)
     if (!this.textures.exists('chat')) creerTexture(this, 'chat', SPRITE_CHAT)
     this.creerTexturesEffets()
@@ -45,6 +45,7 @@ export default class MapScene extends Phaser.Scene {
 
     this.direction = 'bas'
     this.frame_ = 0
+    this.marche_ = 0
     this.horlogeMarche = 0
     this.interactionCourante = null
     etat.definirInteraction(null)
@@ -98,6 +99,7 @@ export default class MapScene extends Phaser.Scene {
 
     // Changement de map demande de l'exterieur (sortie, voyage rapide, matin).
     this.desabonner = useGame.subscribe((s, prev) => {
+      if (s.objectif !== prev.objectif && s.carte === prev.carte && s.entree === prev.entree) this.majObjectif()
       if (s.carte === prev.carte && s.entree === prev.entree) return
       if (this.scene?.isActive?.() || this.scene?.isSleeping?.()) this.scene.restart()
     })
@@ -244,10 +246,10 @@ export default class MapScene extends Phaser.Scene {
     ;(def.interactifs || []).forEach((it) => this.ajouterInteractif(it))
 
     ;(def.pnj || []).forEach((p) => {
-      const prefixe = genererPNJ(this, p.id, p.apparence || {})
+      const prefixe = choisirLPC(p)
       const sprite = this.add
-        .sprite(p.x, p.y, `${prefixe}-${p.dir || 'bas'}-0`)
-        .setScale(2.4)
+        .sprite(p.x, p.y, `lpc-${prefixe}`, frameLPC({ bas: 'bas', haut: 'haut', gauche: 'gauche', droite: 'droite', cote: 'droite' }[p.dir || 'bas'], 0))
+        .setScale(ECHELLE_LPC)
         .setDepth(4)
       // Un pnj respire : trois pixels d'amplitude, pas plus.
       this.tweens.add({ targets: sprite, y: p.y - 3, duration: 1300 + Math.random() * 500, yoyo: true, repeat: -1, ease: 'sine.inOut' })
@@ -267,10 +269,10 @@ export default class MapScene extends Phaser.Scene {
     })
 
     ;(def.marcheurs || []).forEach((m) => {
-      const prefixe = genererPNJ(this, m.id, m.apparence || {})
+      const prefixe = choisirLPC(m)
       const [x0, y0] = m.chemin[0]
-      const sprite = this.add.sprite(x0, y0, `${prefixe}-bas-0`).setScale(2.2).setDepth(3).setAlpha(0.96)
-      this.marcheurs.push({ ...m, sprite, prefixe, i: 1, sens: 1, horloge: 0, frame: 0 })
+      const sprite = this.add.sprite(x0, y0, `lpc-${prefixe}`, frameLPC('bas', 0)).setScale(ECHELLE_LPC).setDepth(3).setAlpha(0.96)
+      this.marcheurs.push({ ...m, sprite, prefixe, i: 1, sens: 1, horloge: 0, frame: 1 })
     })
 
     ;(def.sorties || []).forEach((s) => {
@@ -280,6 +282,26 @@ export default class MapScene extends Phaser.Scene {
     })
 
     this.creerVehicules()
+    this.majObjectif()
+  }
+
+  /** L'objectif du recit : un point d'interet de plus, pose par le store. */
+  majObjectif() {
+    this.interactifs = (this.interactifs || []).filter((it) => {
+      if (it.id !== '__objectif') return true
+      it.marqueur?.destroy()
+      it.anneau?.destroy()
+      return false
+    })
+    const o = useGame.getState().objectif
+    if (!o || o.carte !== this.def.id) return
+    this.ajouterInteractif({
+      id: '__objectif', x: o.x, y: o.y, label: o.label, principal: true, symbole: '!',
+      action: () => useGame.getState().validerObjectif()
+    })
+    const it = this.interactifs[this.interactifs.length - 1]
+    it.anneau = this.add.circle(o.x, o.y + 6, 26).setStrokeStyle(3, 0xffffff, 0.9).setDepth(2)
+    this.tweens.add({ targets: it.anneau, scale: { from: 0.7, to: 1.5 }, alpha: { from: 0.9, to: 0 }, duration: 1300, repeat: -1 })
   }
 
   ajouterInteractif(it) {
@@ -350,10 +372,17 @@ export default class MapScene extends Phaser.Scene {
     const e = this.def.entrees[etat.entree] || this.def.entrees.depart
     this.direction = e.dir || 'bas'
 
-    this.joueur = this.physics.add.sprite(e.x, e.y, `liam-${this.direction}-0`)
-    this.joueur.setScale(2.4)
+    let { x, y } = e
+    if (etat.reprise && etat.carte === this.def.id) {
+      x = etat.reprise.x
+      y = etat.reprise.y
+      this.direction = etat.reprise.dir || 'bas'
+      useGame.setState({ reprise: null })
+    }
+    this.joueur = this.physics.add.sprite(x, y, 'lpc-liam', frameLPC(this.direction, 0))
+    this.joueur.setScale(ECHELLE_LPC)
     this.joueur.setDepth(4)
-    this.joueur.body.setSize(10, 8).setOffset(3, 16)
+    this.joueur.body.setSize(16, 10).setOffset(24, 50)
     this.joueur.setCollideWorldBounds(true)
     this.physics.add.collider(this.joueur, this.obstacles)
   }
@@ -445,7 +474,7 @@ export default class MapScene extends Phaser.Scene {
 
   declencher() {
     const jeu = useGame.getState()
-    if (jeu.panneau || jeu.ecran !== ECRAN.CARTE || this.transition) return
+    if (jeu.panneau || jeu.menu || jeu.ecran !== ECRAN.CARTE || this.transition) return
     if (performance.now() - this.reveil < 280) return
     const it = this.interactionCourante
     if (it) it.action?.(this, it)
@@ -463,7 +492,7 @@ export default class MapScene extends Phaser.Scene {
   update(_, delta) {
     if (this.transition) return
     const jeu = useGame.getState()
-    const bloque = !!jeu.panneau || jeu.ecran !== ECRAN.CARTE
+    const bloque = !!jeu.panneau || !!jeu.menu || jeu.ecran !== ECRAN.CARTE
     const def = this.def
 
     const k = this.clavier
@@ -485,22 +514,20 @@ export default class MapScene extends Phaser.Scene {
     this.joueur.setVelocity((vx / norme) * vitesse, (vy / norme) * vitesse)
 
     if (vx !== 0 || vy !== 0) {
-      if (Math.abs(vx) > Math.abs(vy)) {
-        this.direction = 'cote'
-        this.joueur.setFlipX(vx < 0)
-      } else {
-        this.direction = vy < 0 ? 'haut' : 'bas'
-        this.joueur.setFlipX(false)
-      }
+      this.direction = Math.abs(vx) > Math.abs(vy) ? (vx < 0 ? 'gauche' : 'droite') : vy < 0 ? 'haut' : 'bas'
       this.horlogeMarche += delta * (vitesse / VITESSE)
-      if (this.horlogeMarche > 170) {
+      if (this.horlogeMarche > 85) {
         this.horlogeMarche = 0
-        this.frame_ = this.frame_ ? 0 : 1
+        this.marche_ = (this.marche_ % 8) + 1
       }
     } else {
-      this.frame_ = 0
+      this.marche_ = 0
     }
-    this.joueur.setTexture(`liam-${this.direction}-${this.frame_}`)
+    this.joueur.setFrame(frameLPC(this.direction, this.marche_))
+    position.x = this.joueur.x
+    position.y = this.joueur.y
+    position.dir = this.direction
+    position.carte = def.id
 
     this.majInteractions(jeu)
     this.majSorties(jeu)
@@ -599,13 +626,12 @@ export default class MapScene extends Phaser.Scene {
         m.sprite.x += (dx / dist) * pas
         m.sprite.y += (dy / dist) * pas
         m.horloge += delta
-        if (m.horloge > 230) {
+        if (m.horloge > 110) {
           m.horloge = 0
-          m.frame = m.frame ? 0 : 1
+          m.frame = (m.frame % 8) + 1
         }
-        const dir = Math.abs(dx) > Math.abs(dy) ? 'cote' : dy < 0 ? 'haut' : 'bas'
-        m.sprite.setTexture(`${m.prefixe}-${dir}-${m.frame}`)
-        m.sprite.setFlipX(dir === 'cote' && dx < 0)
+        const dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'gauche' : 'droite') : dy < 0 ? 'haut' : 'bas'
+        m.sprite.setFrame(frameLPC(dir, m.frame))
       }
     }
   }

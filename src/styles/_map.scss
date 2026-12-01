@@ -235,3 +235,6 @@ kbd {
 
 .carte__icone { font-size: 20px; text-align: center; }
 .carte--vide { border-style: dashed; opacity: 0.42; }
+
+/* Le controle du son occupe le coin haut-droit : le Journal passe dessous. */
+.hud__archives { margin-top: 46px; }

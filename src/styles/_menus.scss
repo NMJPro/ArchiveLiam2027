@@ -1,0 +1,110 @@
+@use 'base' as *;
+
+/* Controle du son : toujours visible */
+.son {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  background: rgba(0, 0, 0, 0.75);
+  border: 2px solid $blanc;
+}
+.son__btn {
+  min-width: 28px; height: 26px; padding: 0 6px;
+  color: $blanc; background: transparent; border: 1px solid rgba(255,255,255,.45);
+  font-family: $pixel; font-size: 11px; cursor: pointer;
+  &:hover { background: $blanc; color: $noir; }
+}
+.son__btn--off { opacity: .6; }
+.son__val { font-family: $pixel; font-size: 9px; color: $blanc; min-width: 22px; text-align: right; }
+
+/* Menus (pause, options, sauvegardes) */
+.menu {
+  position: absolute; inset: 0; z-index: 80;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0, 0, 0, 0.78);
+}
+.menu__panneau {
+  width: min(640px, 92%); max-height: 88%; overflow-y: auto;
+  padding: 26px 30px; background: $noir; color: $blanc;
+  border: 3px solid $blanc; box-shadow: 6px 6px 0 rgba(255,255,255,.18);
+  display: flex; flex-direction: column; gap: 12px;
+}
+.menu__panneau--pause { width: min(360px, 90%); .bouton { width: 100%; } }
+.menu__titre { font-family: $pixel; font-size: 16px; letter-spacing: 3px; margin: 0 0 6px; text-align: center; }
+.menu__sous { font-family: $pixel; font-size: 10px; letter-spacing: 2px; margin: 8px 0 0; opacity: .7; }
+.menu__actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 12px; }
+
+.opt__ligne { display: grid; grid-template-columns: 190px 1fr 36px; align-items: center; gap: 12px; font-family: $mono; font-size: 13px; }
+.opt__ligne input[type=range] { width: 100%; accent-color: #fff; }
+.opt__val { text-align: right; font-family: $pixel; font-size: 10px; }
+.opt__case { font-family: $mono; font-size: 13px; display: flex; gap: 10px; align-items: center; cursor: pointer; }
+.opt__choix { display: flex; gap: 8px; flex-wrap: wrap; }
+.opt__btn {
+  padding: 7px 12px; font-family: $pixel; font-size: 9px; color: $blanc; background: transparent;
+  border: 2px solid $blanc; cursor: pointer;
+  &:hover, &--on { background: $blanc; color: $noir; }
+  &--danger { border-color: #d8322c; color: #d8322c; &:hover { background: #d8322c; color: $blanc; } }
+}
+
+.slots { display: flex; flex-direction: column; gap: 10px; }
+.slot { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 12px 14px; border: 2px solid $blanc; }
+.slot--vide { opacity: .55; border-style: dashed; }
+.slot__nom { font-family: $pixel; font-size: 11px; margin-bottom: 6px; }
+.slot__detail { font-family: $mono; font-size: 11px; opacity: .8; line-height: 1.5; }
+.slot__btns { display: flex; gap: 8px; flex-shrink: 0; }
+
+/* Objectif du recit */
+.quete {
+  position: absolute; top: 46px; left: 50%; transform: translateX(-50%); z-index: 40;
+  display: flex; gap: 10px; align-items: center; max-width: 80%;
+  padding: 7px 14px; background: rgba(0,0,0,.82); border: 2px solid $blanc; color: $blanc;
+  font-family: $mono; font-size: 12px;
+}
+.quete__etiquette { font-family: $pixel; font-size: 8px; letter-spacing: 2px; background: $blanc; color: $noir; padding: 3px 6px; }
+.quete__lieu { opacity: .7; }
+
+/* Titre : menu */
+.titre__menu { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 18px 0 8px; }
+.titre__option {
+  min-width: 260px; padding: 11px 18px; font-family: $pixel; font-size: 11px; letter-spacing: 2px;
+  color: $blanc; background: rgba(0,0,0,.6); border: 2px solid $blanc; cursor: pointer;
+  &:hover:not(:disabled) { background: $blanc; color: $noir; }
+  &:disabled { opacity: .35; cursor: not-allowed; }
+}
+
+/* Intro */
+.intro { position: absolute; inset: 0; background: #000; display: flex; align-items: center; justify-content: center; color: $blanc; z-index: 20; }
+.intro__carte {
+  width: min(760px, 90%); max-height: 92%; overflow-y: auto; padding: 28px 34px;
+  border: 3px solid $blanc; font-family: $mono; font-size: 13px; line-height: 1.7;
+  display: flex; flex-direction: column; gap: 12px;
+  ul { margin: 0; padding-left: 20px; }
+  .bouton { align-self: center; margin-top: 6px; }
+}
+.intro__surtitre { font-family: $pixel; font-size: 12px; letter-spacing: 3px; text-align: center; margin: 0; }
+.intro__petit { opacity: .75; font-size: 12px; }
+.intro__video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+.intro__passer {
+  position: absolute; right: 18px; bottom: 18px; z-index: 5;
+  padding: 8px 14px; font-family: $pixel; font-size: 9px; color: $blanc;
+  background: rgba(0,0,0,.6); border: 2px solid $blanc; cursor: pointer;
+  &:hover { background: $blanc; color: $noir; }
+}
+
+/* Fin */
+.fin { position: absolute; inset: 0; overflow-y: auto; background: #000; color: $blanc; display: flex; justify-content: center; z-index: 20; }
+.fin__colonne { width: min(760px, 92%); padding: 40px 0 50px; display: flex; flex-direction: column; gap: 14px; }
+.fin__surtitre { font-family: $pixel; font-size: 10px; letter-spacing: 3px; opacity: .75; margin: 0; }
+.fin__titre { font-family: $pixel; font-size: 26px; margin: 0; }
+.fin__texte { font-family: $mono; font-size: 14px; line-height: 1.7; margin: 0; &--petit { font-size: 12px; opacity: .8; } }
+.fin__code { font-family: $pixel; font-size: 22px; letter-spacing: 3px; padding: 16px; text-align: center; border: 3px solid $blanc; }
+.fin__sous { font-family: $pixel; font-size: 12px; margin: 14px 0 0; }
+.fin__liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px;
+  li { display: flex; flex-direction: column; font-family: $mono; font-size: 12px; padding: 8px 12px; border-left: 3px solid $blanc; strong { font-family: $pixel; font-size: 11px; margin-bottom: 3px; } } }
+.fin__boutons { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+.fin__pied { font-family: $mono; font-size: 11px; opacity: .55; }

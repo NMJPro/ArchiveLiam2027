@@ -4,6 +4,8 @@ import { fichier } from '../chemins'
 import { useTypewriter } from './useTypewriter'
 import Silhouette from './Silhouette'
 import { sfx } from '../audio/sfx'
+import { useReglages, VITESSES } from '../audio/reglages'
+import { useGame } from '../store/useGame'
 
 /**
  * Rendu d'un noeud de dialogue. Partage par le prologue et la conversation
@@ -11,7 +13,8 @@ import { sfx } from '../audio/sfx'
  */
 export default function SceneVN({ noeud, onSuivant, onChoix, entete, archives = [] }) {
   const estNarration = !noeud.perso
-  const { affiche, fini, complet } = useTypewriter(noeud.texte || noeud.narration)
+  const vitesse = useReglages((r) => r.vitesseTexte)
+  const { affiche, fini, complet } = useTypewriter(noeud.texte || noeud.narration, VITESSES[vitesse] ?? 22)
 
   const avancer = () => {
     if (!fini) return complet()
@@ -24,6 +27,7 @@ export default function SceneVN({ noeud, onSuivant, onChoix, entete, archives = 
   useEffect(() => {
     const onKey = (e) => {
       if (e.code === 'Space' || e.code === 'Enter') {
+        if (useGame.getState().menu) return
         e.preventDefault()
         avancer()
       }
@@ -33,7 +37,13 @@ export default function SceneVN({ noeud, onSuivant, onChoix, entete, archives = 
   })
 
   const perso = noeud.perso ? PERSONNAGES[noeud.perso] : null
-  const numero = perso && !perso.silhouette ? (EMOTIONS[noeud.perso]?.[noeud.emotion] || 4) : null
+  const defaut = { liam: 4, clara: 5, mere: 4 }[noeud.perso] || 1
+  const numero =
+    perso && !perso.silhouette
+      ? typeof noeud.emotion === 'number'
+        ? noeud.emotion
+        : EMOTIONS[noeud.perso]?.[noeud.emotion] || defaut
+      : null
   const cote = noeud.perso === 'liam' ? 'gauche' : 'droite'
 
   return (
@@ -56,6 +66,7 @@ export default function SceneVN({ noeud, onSuivant, onChoix, entete, archives = 
 
       <div className={`vn__boite ${estNarration ? 'vn__boite--narration' : ''}`}>
         {perso && <div className="vn__nom">{perso.nom}</div>}
+        {noeud.dida && <div className="vn__dida">{noeud.dida}</div>}
         <p className="vn__texte">
           {affiche}
           {!fini && <span className="vn__curseur">▌</span>}
@@ -67,11 +78,11 @@ export default function SceneVN({ noeud, onSuivant, onChoix, entete, archives = 
       {fini && noeud.choix && (
         <div
           className="vn__choix"
-          style={{ bottom: 172 + Math.max(0, Math.ceil((noeud.texte || '').length / 66) - 2) * 36 }}
+          style={{ bottom: 172 + Math.max(0, Math.ceil((noeud.texte || '').length / 66) - 2) * 36, maxHeight: 520, overflowY: 'auto' }}
           onClick={(e) => e.stopPropagation()}
         >
           {noeud.choix.map((c, i) => {
-            const verrouille = c.requiert && !archives.includes(c.requiert)
+            const verrouille = c.verrou || (c.requiert && !archives.includes(c.requiert))
             return (
               <button
                 key={i}
