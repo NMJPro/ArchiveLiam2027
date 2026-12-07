@@ -61,6 +61,9 @@ export default function Titre() {
         <strong>Avant de commencer.</strong> Ce jeu parle d’isolement, de deuil et
         d’anxiété. Si le sujet vous touche de près, vous pouvez arrêter à tout moment.
         Des ressources réelles sont rappelées à la fin de chaque parcours.
+        <br />
+        Liam, Clara et les autres personnages sont fictifs : ils ne correspondent à
+        personne de réel et n’existent pas.
       </div>
 
       <div className="titre__pied">

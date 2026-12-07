@@ -5,8 +5,10 @@ import { examiner, qr, plan } from '../actions'
 
 /**
  * Ecole des Cadets - premier etage.
- * Couloir vert d'eau, porte C217 du Service Inclusif et ses affiches
- * (violentometre), auditoire C230, vue sur les toits.
+ * Couloir vert d'eau, porte C217 du Service Psycho-social et ses affiches
+ * (violentometre), auditoire C130, vue sur les toits.
+ * (L'auditoire porte un numero different de celui du Bâtiment A : les deux
+ * batiments sont des ecoles distinctes, pas deux etages du meme batiment.)
  */
 
 const SOL_COULOIR = { base: 0xe7f0e2, ligne: 0xc3d3bd, motif: 'carreaux', pas: 32 }
@@ -28,11 +30,11 @@ function dessiner(scene, g) {
   scene.add.image(716, 252, 'qr').setDisplaySize(16, 16).setDepth(2)
   affiche(g, 760, 256, 50, 54, COULEURS.turquoise)
   affiche(g, 820, 256, 50, 54, COULEURS.jaune)
-  enseigne(scene, g, 440, 262, 112, 38, 'SERVICE\nINCLUSIF', { fond: COULEURS.rouge, taille: 7 })
+  enseigne(scene, g, 418, 258, 132, 46, 'SERVICE\nPSYCHO-\nSOCIAL', { fond: COULEURS.rouge, taille: 6 })
 
-  // Auditoire C230
-  etiquette(scene, 1264, 250, 'C230', { taille: 7, couleur: '#ffffff' })
-  enseigne(scene, g, 1088, 262, 148, 38, 'AUDITOIRE C230', { fond: COULEURS.rouge, taille: 6 })
+  // Auditoire C130
+  etiquette(scene, 1264, 250, 'C130', { taille: 7, couleur: '#ffffff' })
+  enseigne(scene, g, 1088, 262, 148, 38, 'AUDITOIRE C130', { fond: COULEURS.rouge, taille: 6 })
   boite(g, 1344, 150, 128, 20, 0x222222, 3)
   for (let r = 0; r < 3; r++)
     for (let c = 0; c < 3; c++) boite(g, 1360 + c * 36, 190 + r * 36, 28, 24, 0x555555, 2)
@@ -54,7 +56,7 @@ export default {
   dessiner,
   id: 'jv_etage',
   nom: 'École des Cadets - 1er étage',
-  sous: 'Service Inclusif · C217',
+  sous: 'Service Psycho-social · C217',
   largeur: 1600,
   hauteur: 832,
   ambiance: 'ecole',
@@ -91,12 +93,12 @@ export default {
       id: 'porte_c217',
       x: 592,
       y: 400,
-      label: 'La porte C217 - Service Inclusif',
+      label: 'La porte C217 - Service Psycho-social',
       principal: true,
       action: examiner(
-        'C217 - Service Inclusif',
+        'C217 - Service Psycho-social',
         'Une porte grise, un numéro, un petit panneau : « Sur rendez-vous - ou en passant, si la porte est ouverte ». Elle est fermée. Une feuille indique qu’Hanna reçoit aujourd’hui au bâtiment A, deuxième étage.',
-        { photo: 'photos/service-inclusif.jpg', couleur: 1 }
+        { photo: 'photos/service-psycho-social.jpg', couleur: 1 }
       )
     },
     {
@@ -121,9 +123,9 @@ export default {
       id: 'auditoire_jv',
       x: 1400,
       y: 300,
-      label: 'L’auditoire C230',
+      label: 'L’auditoire C130',
       action: examiner(
-        'Auditoire C230',
+        'Auditoire C130',
         'Un amphi vide à cette heure, les rideaux à moitié tirés. Au tableau : « Révisions - jeudi 18h, sans inscription ». Sans inscription. Ça fait du bien de lire ça.'
       )
     },

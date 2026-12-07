@@ -11,7 +11,7 @@ import { useGame } from '../store/useGame'
  * Rendu d'un noeud de dialogue. Partage par le prologue et la conversation
  * pour que les deux aient exactement la meme grammaire visuelle.
  */
-export default function SceneVN({ noeud, onSuivant, onChoix, entete, archives = [] }) {
+export default function SceneVN({ noeud, onSuivant, onChoix, entete, archives = [], discret }) {
   const estNarration = !noeud.perso
   const vitesse = useReglages((r) => r.vitesseTexte)
   const { affiche, fini, complet } = useTypewriter(noeud.texte || noeud.narration, VITESSES[vitesse] ?? 22)
@@ -70,6 +70,19 @@ export default function SceneVN({ noeud, onSuivant, onChoix, entete, archives = 
         <p className="vn__texte">
           {affiche}
           {!fini && <span className="vn__curseur">▌</span>}
+          {/* Chemin secret : un detail presque invisible dans le texte, pas
+              un bouton de plus dans la liste des choix (cf. demande : un
+              declencheur discret plutot qu'un choix explicite). N'apparait
+              qu'une fois le texte entierement affiche, comme une decouverte. */}
+          {fini && discret && (
+            <button
+              className="vn__discret"
+              onClick={(e) => { e.stopPropagation(); sfx.survol(); discret.onClick() }}
+              title=" "
+            >
+              {discret.texte}
+            </button>
+          )}
         </p>
 
         {fini && !noeud.choix && <div className="vn__suivant">▼</div>}

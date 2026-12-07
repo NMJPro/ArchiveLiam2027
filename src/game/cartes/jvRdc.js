@@ -231,7 +231,7 @@ export default {
       label: 'Les postes de la salle des machines',
       action: examiner(
         'La salle des machines',
-        'Huit postes, huit écrans en veille. Des fichiers de projets ouverts, des tasses froides, quelqu’un qui a laissé un casque sur son clavier avec la musique encore audible. Ça ressemble à votre chambre, en plus peuplé.'
+        'Huit postes, huit écrans en veille. Des fichiers de projets ouverts, des tasses froides, quelqu’un qui a laissé un casque sur son clavier avec la musique encore audible. Personne pourtant. Ça ressemble à votre chambre, en plus grand.'
       )
     },
     {

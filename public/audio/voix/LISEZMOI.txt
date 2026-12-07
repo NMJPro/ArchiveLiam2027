@@ -1,0 +1,12 @@
+VOIX-OFF - mode d'emploi
+========================
+Deposez ici un fichier audio par ligne de texte, nomme d'apres l'identifiant du noeud :
+    <identifiant>.mp3     (le point devient un tiret : "A.61" -> "A-61.mp3", "Ba.79" -> "Ba-79.mp3")
+
+La liste complete des lignes a enregistrer (identifiant, personnage, texte) est dans
+VOIX_A_ENREGISTRER.csv a la racine du projet.
+
+Le jeu cherche automatiquement le fichier quand la ligne s'affiche :
+  - fichier present  -> la voix est lue (volume "Voix-off" des options, option de lecture auto) ;
+  - fichier absent   -> le jeu continue normalement, sans erreur.
+Aucun code a modifier. Le texte affiche reste le sous-titre.

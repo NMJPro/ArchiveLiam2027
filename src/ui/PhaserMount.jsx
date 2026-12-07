@@ -48,7 +48,13 @@ export default function PhaserMount() {
     const g = jeu.current
     if (!g) return
     if (visible) g.loop.wake()
-    g.events.emit('visible', visible)
+    // Nom distinct de l'evenement natif Phaser 'visible'/'hidden' (emis par
+    // son VisibilityHandler quand l'onglet du navigateur change, SANS
+    // argument) : les deux partageaient avant le meme nom sur `game.events`,
+    // si bien que revenir sur l'onglet appelait surVisibilite(undefined) -
+    // une valeur fausse - et coupait clavier + ambiance au lieu de les
+    // reveiller. Voir MapScene.surVisibilite.
+    g.events.emit('ecran-carte-visible', visible)
     if (!visible) {
       // Laisse a la scene le temps de se taire, puis coupe la boucle.
       const t = setTimeout(() => g.loop?.sleep(), 60)

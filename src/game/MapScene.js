@@ -94,8 +94,13 @@ export default class MapScene extends Phaser.Scene {
     // Le bouton d'action tactile passe par ici.
     tactile.declencher = () => this.declencher()
 
-    // La scene survit aux ecrans de dialogue : React la met en veille et la reveille.
-    this.game.events.on('visible', this.surVisibilite, this)
+    // La scene survit aux ecrans de dialogue : React la met en veille et la
+    // reveille via un evenement a nous (voir PhaserMount) - surtout PAS
+    // 'visible'/'hidden', deja utilises par le VisibilityHandler natif de
+    // Phaser pour les changements d'onglet du navigateur : les deux
+    // systemes se marchaient dessus et provoquaient plantage/lag au retour
+    // sur l'onglet.
+    this.game.events.on('ecran-carte-visible', this.surVisibilite, this)
 
     // Changement de map demande de l'exterieur (sortie, voyage rapide, matin).
     this.desabonner = useGame.subscribe((s, prev) => {
@@ -110,7 +115,7 @@ export default class MapScene extends Phaser.Scene {
     const nettoyer = () => {
       this.desabonner?.()
       this.desabonner = null
-      this.game?.events?.off('visible', this.surVisibilite, this)
+      this.game?.events?.off('ecran-carte-visible', this.surVisibilite, this)
       sfx.arreterAmbiance()
       tactile.declencher = null
       reinitialiserTactile()

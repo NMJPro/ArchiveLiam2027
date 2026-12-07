@@ -8,7 +8,7 @@ const RESSOURCES = [
   ['0800 32 123', 'Ligne d’écoute gratuite et anonyme'],
   ['107', 'Télé-Accueil'],
   ['Écoute-Jeunes', '078 / 15 10 10'],
-  ['Service inclusif (ESI)', 'Ton établissement (HEAJ ou pôle académique namurois) : aménagement et soutien psychologique']
+  ['Service psycho-social (ESI)', 'Ton établissement (HEAJ ou pôle académique namurois) : aménagement et soutien psychologique']
 ]
 
 /** Fin d'un parcours : ressources d'aide reelles et, si victoire, le code de la communaute. */

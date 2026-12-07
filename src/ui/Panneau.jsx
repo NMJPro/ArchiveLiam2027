@@ -97,6 +97,11 @@ function Scan({ panneau }) {
       <h2 className="fiche__titre">{r.titre}</h2>
       <p className="fiche__sous">{r.sous_titre}</p>
       <ul className="fiche__liste">{r.lignes.map((l, i) => <li key={i}>{l}</li>)}</ul>
+      {r.lien && (
+        <p className="fiche__lien">
+          <a href={r.lien.url} target="_blank" rel="noreferrer">{r.lien.texte}</a>
+        </p>
+      )}
       <p className="fiche__note">{r.note}</p>
       {panneau.fragment && (
         <div className="fragment">

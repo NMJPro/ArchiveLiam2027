@@ -5,7 +5,7 @@
  * « bis » (A2b, B2b, C2b, D2b...), plus un embranchement secret (S) lie a la
  * map secrete.
  *
- *   A - Le Service Inclusif   (etage de l'ecole Infographie)
+ *   A - Le Service Psycho-social (etage de l'ecole Infographie)
  *   B - Nathan                (hall de l'ecole Jeux Video)
  *   C - Le carnet             (atelier de l'ecole Infographie)
  *   D - Le train du 14        (le banc, sur la place) - la fin de la journee
@@ -28,17 +28,17 @@
 
 export const BRANCHES = {
   /* ================================================================ */
-  /* A - Le Service Inclusif                                           */
+  /* A - Le Service Psycho-social                                      */
   /* ================================================================ */
   A: {
-    titre: 'Le Service Inclusif',
+    titre: 'Le Service Psycho-social',
     lieu: 'Bâtiment A - 2e étage',
     depart: 'A1',
     recompense: 5,
     nodes: {
       A1: {
         narration:
-          "C217. La porte est entrouverte. Sur l'affiche : Service Inclusif. Vous êtes passé trois fois devant cette semaine, sans ralentir.",
+          "C217. La porte est entrouverte. Sur l'affiche : Service Psycho-social. Vous êtes passé trois fois devant cette semaine, sans ralentir.",
         suite: 'A1b'
       },
       A1b: {

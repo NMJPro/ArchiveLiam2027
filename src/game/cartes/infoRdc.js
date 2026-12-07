@@ -90,6 +90,11 @@ function dessiner(scene, g) {
     boite(g, x - 8, y - 22, 156, 18, 0xa9793f, 2)
     boite(g, x - 8, y + 56, 156, 18, 0xa9793f, 2)
   })
+  // Autocollant QR sur la premiere table : le point d'interet 'qr_table'
+  // pretendait deja scanner un code ici (meme position, 1080/810), mais rien
+  // ne le montrait a l'ecran.
+  boite(g, 1064, 794, 32, 32, 0xffffff, 2)
+  scene.add.image(1080, 810, 'qr').setDisplaySize(22, 22).setDepth(2)
   for (let i = 0; i < 5; i++) poteau(g, 1000 + i * 100, 652, i % 2 ? COULEURS.orange : COULEURS.bleu, 44)
   plante(g, 1440, 680, 22)
   plante(g, 1440, 930, 22)
@@ -343,7 +348,7 @@ export default {
       label: 'La cage d’escalier',
       action: examiner(
         'L’escalier',
-        'Rampe noire, marches usées, le même néon depuis toujours. Au deuxième, un Service Inclusif et un Service Social partagent le même couloir. Vous le savez. Vous y êtes passé trois fois cette semaine sans ralentir.',
+        'Rampe noire, marches usées, le même néon depuis toujours. Au deuxième, un Service Psycho-social, un Service Social et un Service Inclusif partagent le même couloir. Vous le savez. Vous y êtes passé trois fois cette semaine sans ralentir.',
         { photo: 'photos/escalier-sombre.jpg' }
       )
     }

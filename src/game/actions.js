@@ -92,14 +92,27 @@ export const plan = () => () => {
 }
 
 export const arcade = () => () => {
+  // La musique de la borne demarre/s'arrete avec le composant Arcade lui-meme
+  // (montage/demontage) : ainsi, quelle que soit la facon de quitter le
+  // panneau (Echap, bouton Fermer, clic hors du cadre), le son s'arrete avec
+  // lui au lieu de continuer en arriere-plan.
   sfx.valider()
-  musique.jouerSting('arcade')
   jeu().ouvrirPanneau({ type: 'arcade' })
 }
 
 export const ordinateur = () => () => {
   sfx.valider()
   jeu().allerA(ECRAN.CONVERSATION)
+}
+
+/**
+ * Chemin secret (branche E) : parler a l'un des quatre Liam hostiles de la
+ * Breche de l'Ombre declenche directement le combat correspondant - c'est
+ * la seule maniere d'avancer (et donc de quitter la carte).
+ */
+export const combattre = (noeudId) => () => {
+  sfx.porte()
+  jeu().allerAuNoeud(noeudId)
 }
 
 /** Refuser poliment : porte fermee, passage bloque. */

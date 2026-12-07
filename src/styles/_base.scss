@@ -9,6 +9,25 @@ $pixel: 'Press Start 2P', monospace;   // logo, HUD, actions - l'ossature
 $main: 'Caveat', cursive;              // la voix humaine, les dialogues
 $mono: 'Space Mono', monospace;        // le systeme, les metadonnees
 
+/*
+ * Les accents francais (e, o, a, i, u circonflexes et graves, c cedille, le
+ * e dans l'o) manquent ou s'affichent mal dans la police pixel "Press Start
+ * 2P" telle que servie par Google Fonts : elle n'a jamais ete pensee que pour
+ * l'anglais. On redeclare la meme famille avec une seconde source, restreinte
+ * par `unicode-range` a ces seuls caracteres : le navigateur bascule dessus
+ * uniquement pour eux (tout le reste du texte reste en pixel-art intact).
+ * `local()` evite de devoir heberger un fichier : une police systeme fera
+ * l'affaire, elle n'est utilisee que lettre par lettre.
+ */
+@font-face {
+  font-family: 'Press Start 2P';
+  src:
+    local('Space Mono'), local('Consolas'), local('Menlo'),
+    local('DejaVu Sans Mono'), local('Liberation Mono'), local('Courier New');
+  unicode-range: U+00C0-00FF, U+0152-0153, U+02BC, U+2019;
+  font-display: swap;
+}
+
 @mixin trait($epaisseur: 3px, $couleur: $noir) {
   border: $epaisseur solid $couleur;
 }

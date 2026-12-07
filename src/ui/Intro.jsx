@@ -68,6 +68,7 @@ export default function Intro() {
             dépression. Pour être au plus proche de la réalité, ce jeu aborde directement des thèmes
             difficiles qui peuvent heurter, angoisser ou réveiller de mauvais souvenirs.
           </p>
+          <p className="intro__annonce-liste">Plus précisément, ce récit touche notamment à :</p>
           <ul>
             <li>L’isolement et le décrochage étudiant.</li>
             <li>Les crises de panique et l’état d’alerte permanent (hypervigilance).</li>
@@ -79,11 +80,11 @@ export default function Intro() {
             fatalité et qu’il existe toujours des solutions concrètes pour en sortir. Si vous ou l’un
             de vos proches ressentez une souffrance similaire, des structures d’aide gratuites et sans
             jugement sont à votre disposition : <strong>1813</strong> (numéro gratuit, Belgique) ;
-            pour les étudiants de la HEAJ, le <strong>service inclusif (ESI)</strong>.
+            pour les étudiants de la HEAJ, le <strong>service psycho-social (ESI)</strong>.
           </p>
           <p className="intro__petit">
             En cliquant sur [COMMENCER], vous confirmez avoir lu cet avertissement et vous sentir
-            prêt·e à vivre cette expérience narrative.
+            prêt à vivre cette expérience narrative.
           </p>
           <button className="bouton" onClick={commencer}>COMMENCER</button>
         </div>

@@ -34,9 +34,17 @@ export default function Recit() {
   if (!noeud) return null
   const secretOuvert = metaLire().secret || flags.fragments_ok
 
+  // Le choix secret (branche E) ne s'affiche jamais comme un bouton parmi
+  // les autres : une fois debloque (fragments rassembles), il devient un
+  // detail discret dans le texte lui-meme (cf. SceneVN, prop `discret`).
+  const choixSecret = noeud.t === 'choix' ? noeud.choix.find((c) => c.secret) : null
+  const discret = choixSecret && secretOuvert
+    ? { texte: choixSecret.discret || '…', onClick: () => choisirRecit(choixSecret) }
+    : null
+
   let n
   if (noeud.t === 'choix') {
-    n = { narration: noeud.texte, choix: noeud.choix.filter((c) => !c.secret || secretOuvert) }
+    n = { narration: noeud.texte, choix: noeud.choix.filter((c) => !c.secret) }
   } else if (noeud.t === 'd') {
     n = { perso: noeud.perso, texte: noeud.texte, emotion: noeud.emotion, dida: noeud.dida }
   } else {
@@ -61,6 +69,7 @@ export default function Recit() {
       onChoix={(c) => choisirRecit(c)}
       entete={entete}
       archives={archives}
+      discret={discret}
     />
   )
 }

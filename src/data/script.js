@@ -17,7 +17,7 @@ export const PERSONNAGES = {
   // silhouette (SVG, couleur d'accent) tient la place - elle se colorie, elle
   // aussi, avec le reste du monde. Remplacer par des planches : ajouter
   // `dossier: 'hanna'` et supprimer `silhouette`.
-  hanna: { nom: 'Le conseiller - Service Inclusif', dossier: 'conseiller' },
+  hanna: { nom: 'Le conseiller - Service Psycho-social', dossier: 'conseiller' },
   nathan: { nom: 'Nathan', dossier: 'nathan' },
   vinck: { nom: 'Mme Vinck', dossier: 'prof' },
   archiviste: { nom: 'L’Archiviste', dossier: 'archiviste' },
@@ -344,7 +344,7 @@ export const EPILOGUE = {
       "Je sais pas si tu écouteras ça. Je l'enregistre surtout pour moi, en vrai.",
       "Ce soir j'ai failli fermer l'ordi et laisser la chose gagner. C'est ce que je fais d'habitude. Je m'isole, je me dis que ça protège.",
       "Ça ne protège pas. Ça rend juste la pièce plus grande.",
-      "J'ai pas décidé pour le 14. Mais demain je passe au Service Inclusif. C'est un tout petit truc. C'est un truc."
+      "J'ai pas décidé pour le 14. Mais demain je passe au Service Psycho-social. C'est un tout petit truc. C'est un truc."
     ]
   },
   defaite: {
