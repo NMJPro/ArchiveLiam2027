@@ -90,22 +90,26 @@ export const SEUIL_SECRET = 7
 
 export const RESSOURCES_QR = {
   esi_campus: {
-    titre: 'Service Inclusif - HEAJ',
+    titre: 'Service Psycho-social - HEAJ',
     sous_titre: 'QR-code du couloir C',
     lignes: [
-      "Accompagnement gratuit et confidentiel pour tous les étudiants.",
-      "Aménagements, écoute, orientation vers un professionnel.",
-      "Aucun dossier médical n'est exigé pour venir parler."
+      'Un accompagnement psychologique confidentiel, assuré par la psychologue de l’école, sans justificatif à apporter.',
+      'Des ateliers de bien-être animés par la déléguée bien-être : méditation de pleine conscience, auto-massage, les « midis du bien-être ».',
+      'Une cellule d’écoute dédiée aux situations de harcèlement, avec une personne de contact identifiée.',
+      'L’accueil est confidentiel et ouvert toute l’année.'
     ],
-    note: 'Ressource affichée dans le prototype à titre d’exemple.'
+    note: 'Ressource affichée dans le prototype à titre d’exemple. Les aides financières et administratives relèvent, elles, du Service Social voisin.',
+    lien: {
+      texte: 'Service Psycho-Social — HEAJ',
+      url: 'https://heajbe.sharepoint.com/sites/HEAJ/SitePages/Service-Psycho-Social.aspx'
+    }
   },
   ligne_ecoute: {
     titre: 'Parler à quelqu’un, maintenant',
     sous_titre: 'QR-code de la chambre',
     lignes: [
       'Belgique - Centre de prévention du suicide : 0800 32 123 (24h/24, gratuit)',
-      'Belgique - Télé-Accueil : 107 (24h/24, anonyme)',
-      'France - 3114, numéro national de prévention du suicide (24h/24, gratuit)'
+      'Belgique - Télé-Accueil : 107 (24h/24, anonyme)'
     ],
     note: 'Numéros réels. Le reste de ce prototype est une fiction.'
   },
@@ -166,14 +170,18 @@ export const RESSOURCES_QR = {
 
   /* ---- ecole Jeux Video ---- */
   qr_jv_1: {
-    titre: 'Prendre rendez-vous - Service Inclusif',
+    titre: 'Prendre rendez-vous - Service Psycho-social',
     sous_titre: 'Affiche du hall',
     lignes: [
       'Un formulaire de quatre lignes. Une adresse mail. Un créneau.',
       'Vous n’avez pas à justifier d’aller « assez mal » pour venir.',
       'On peut venir une seule fois, juste pour voir.'
     ],
-    note: 'Signalétique reprise à titre d’illustration.'
+    note: 'Signalétique reprise à titre d’illustration.',
+    lien: {
+      texte: 'Service Psycho-Social — HEAJ',
+      url: 'https://heajbe.sharepoint.com/sites/HEAJ/SitePages/Service-Psycho-Social.aspx'
+    }
   },
   qr_jv_2: {
     titre: 'Le violentomètre',
@@ -183,7 +191,11 @@ export const RESSOURCES_QR = {
       'Vert : je me sens libre. Orange : je suis en alerte. Rouge : je demande de l’aide.',
       'Il s’applique aux relations en ligne comme aux autres.'
     ],
-    note: 'Le violentomètre est un outil de prévention existant, affiché dans plusieurs établissements.'
+    note: 'Le violentomètre est un outil de prévention existant, affiché dans plusieurs établissements.',
+    lien: {
+      texte: 'Service Psycho-Social — HEAJ',
+      url: 'https://heajbe.sharepoint.com/sites/HEAJ/SitePages/Service-Psycho-Social.aspx'
+    }
   },
   qr_jv_3: {
     titre: 'Dormir',

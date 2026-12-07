@@ -97,7 +97,7 @@ export default function Epilogue() {
           <h2>Code communauté</h2>
           <p className="recompense__intro">
             Votre parcours vous donne un code unique. Il ouvre le serveur Discord
-            d’ARCHIVE // LIAM : ressources du Service Inclusif, témoignages, entraide.
+            d’ARCHIVE // LIAM : ressources du Service Psycho-social, témoignages, entraide.
           </p>
 
           <button className="code" onClick={copier} disabled={!termine}>
@@ -161,9 +161,9 @@ export default function Epilogue() {
       <footer className="epilogue__pied">
         <p className="avertissement">
           Prototype de démonstration. ARCHIVE // LIAM est une fiction - mais si quelque chose
-          de tout ça vous parle : <strong>Belgique 107</strong> (Télé-Accueil) ·
-          <strong> 0800 32 123</strong> (Prévention du suicide) · <strong>France 3114</strong>.
-          Le Service Inclusif de votre école est gratuit et confidentiel.
+          de tout ça vous parle : <strong>107</strong> (Télé-Accueil) ·
+          <strong> 0800 32 123</strong> (Prévention du suicide).
+          Le Service Psycho-social de votre école est gratuit et confidentiel.
         </p>
         <button className="bouton" onClick={() => { sfx.valider(); recommencer(); allerA(ECRAN.TITRE) }}>
           Rejouer autrement

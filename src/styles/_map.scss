@@ -206,6 +206,20 @@ kbd {
   li { margin-bottom: 7px; }
 }
 
+.fiche__lien {
+  margin: 0 0 10px;
+  font-family: $mono;
+  font-size: 11px;
+
+  a {
+    color: $blanc;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+
+    &:hover { color: $gris-clair; }
+  }
+}
+
 .fiche__note { margin: 0; font-family: $mono; font-size: 10px; color: $gris; }
 
 .fiche__fermer {

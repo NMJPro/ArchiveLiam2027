@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useGame } from '../store/useGame'
 import { sfx } from '../audio/sfx'
+import { musique } from '../audio/musique'
+import { CARTES } from '../game/cartes'
 
 /**
  * Mini-jeu de la borne : une barre qui oscille, une zone a viser.
@@ -18,6 +20,17 @@ export default function Arcade() {
   const dejaGagne = useGame((s) => s.flags.arcade_ok)
   const t0 = useRef(performance.now())
   const gel = useRef(false)
+
+  // La musique de la borne ne dure que le temps ou ce panneau reste ouvert :
+  // au demontage (Echap, bouton Fermer, clic hors cadre...), on retrouve
+  // l'ambiance du lieu plutot que de laisser la borne jouer indefiniment.
+  useEffect(() => {
+    musique.jouerPiste('arcade')
+    return () => {
+      const def = CARTES[useGame.getState().carte]
+      sfx.demarrerAmbiance(def?.ambiance || 'pluie', def?.id)
+    }
+  }, [])
 
   const largeur = 0.16
   const reussis = tirs.filter(Boolean).length

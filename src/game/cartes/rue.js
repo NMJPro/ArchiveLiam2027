@@ -148,7 +148,7 @@ export default {
   dessiner,
   id: 'rue',
   nom: 'La place des Cadets',
-  sous: 'Jeudi · 7h40 · la pluie vient de s’arrêter',
+  sous: 'Jeudi · 7h40 · La pluie continue',
   largeur: LARGEUR,
   hauteur: HAUTEUR,
   fond: 0x15151a,

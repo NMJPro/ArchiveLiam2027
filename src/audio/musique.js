@@ -29,7 +29,8 @@ const FICHIERS = {
   bossE2: 'boss-2.mp3',
   bossE3: 'boss-3.mp3',
   claraTaquine: 'clara-taquine.mp3',
-  claraTranquille: 'clara-tranquille.mp3'
+  claraTranquille: 'clara-tranquille.mp3',
+  arcade: 'arcade.mp3'
 }
 
 // Carte (id de src/game/cartes/*) -> piste d'ambiance a jouer sur ce lieu.
@@ -41,14 +42,16 @@ const PISTE_PAR_CARTE = {
   info_etage: 'batimentA',
   jv_rdc: 'ecoleRdc',
   jv_etage: 'ecoleEtage',
-  secret: 'archives'
+  secret: 'archives',
+  // La Breche de l'Ombre (branche E) prolonge le reve commence en E.1 : pas
+  // de coupure d'ambiance en y entrant, la meme boucle continue.
+  breche: 'reveE'
 }
 
 const STINGS = {
   'game-over': 'game-over.mp3',
   'manque-de-sante': 'manque-de-sante.mp3',
-  sonnette: 'sonnette.mp3',
-  arcade: 'arcade.mp3'
+  sonnette: 'sonnette.mp3'
 }
 
 const DUREE_FONDU = 1.1 // secondes, fondu enchaine entre deux pistes en boucle

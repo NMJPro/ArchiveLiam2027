@@ -103,7 +103,7 @@ export const QUETES = {
   /* ---- les embranchements, vus comme des objectifs ---- */
   q_A: {
     ordre: 20,
-    titre: 'Pousser la porte du Service Inclusif',
+    titre: 'Pousser la porte du Service Psycho-social',
     lieu: 'info_etage',
     description: 'C217 est entrouverte. Vous êtes passé trois fois devant cette semaine.',
     etapes: [{ flag: 'branche_A_finie', texte: 'Entrer, et parler' }],

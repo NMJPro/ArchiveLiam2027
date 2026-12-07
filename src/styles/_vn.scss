@@ -116,6 +116,33 @@
 
 .vn__curseur { animation: respire 0.9s steps(1) infinite; }
 
+/*
+ * Declencheur discret du chemin secret (branche E) : un petit detail dans le
+ * texte, pas un bouton de plus. Volontairement discret - presque invisible
+ * tant qu'on ne le survole pas - plutot qu'un choix explicite dans la liste.
+ */
+.vn__discret {
+  display: inline;
+  margin-left: 2px;
+  padding: 0 2px;
+  font: inherit;
+  color: rgba(255, 255, 255, 0.38);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  animation: lueur-discrete 3.4s ease-in-out infinite;
+
+  &:hover, &:focus-visible {
+    color: $blanc;
+    text-decoration: underline;
+    animation: none;
+  }
+}
+@keyframes lueur-discrete {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.75; }
+}
+
 .vn__suivant {
   position: absolute;
   right: 18px;

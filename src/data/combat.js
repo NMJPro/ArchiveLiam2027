@@ -18,7 +18,7 @@ export const CONTACTS = {
     replique: 'Vous tapez : « je vais pas bien ». Vous l’envoyez avant de vous relire.'
   },
   esi: {
-    nom: 'Service Inclusif - HEAJ',
+    nom: 'Service Psycho-social - HEAJ',
     detail: 'Demander un rendez-vous',
     degats: 22,
     stabilite: 22,

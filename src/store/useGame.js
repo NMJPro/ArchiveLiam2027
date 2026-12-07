@@ -313,6 +313,24 @@ export const useGame = create((set, get) => ({
       get().sauvegarderAuto()
       return
     }
+    // Entrer reellement dans une carte Phaser explorable depuis le recit
+    // (p.ex. la Breche de l'Ombre, chemin secret de la branche E) : le
+    // joueur s'y deplace librement, au lieu d'un choix de texte classique.
+    // Chaque PNJ de la carte peut ensuite relancer le recit lui-meme
+    // (cf. l'action `combattre`, qui rappelle allerAuNoeud).
+    if (n.t === 'entrer_carte') {
+      set((s) => ({
+        ...base,
+        ecran: ECRAN.CARTE,
+        carte: n.carte,
+        entree: n.entree || 'depart',
+        visites: s.visites.includes(n.carte) ? s.visites : [...s.visites, n.carte],
+        recit: { noeud: id },
+        objectif: null
+      }))
+      get().sauvegarderAuto()
+      return
+    }
     if (n.t === 'fin') {
       const meta = metaLire()
       if (!meta.fins.includes(id)) meta.fins.push(id)

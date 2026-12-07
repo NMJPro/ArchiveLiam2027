@@ -6,6 +6,7 @@ import jvRdc from './jvRdc'
 import jvEtage from './jvEtage'
 import jvSousSol from './jvSousSol'
 import secret from './secret'
+import breche from './breche'
 
 /** Toutes les maps du jeu, par identifiant. */
 export const CARTES = {
@@ -16,5 +17,6 @@ export const CARTES = {
   jv_rdc: jvRdc,
   jv_etage: jvEtage,
   jv_sous_sol: jvSousSol,
-  secret
+  secret,
+  breche
 }
