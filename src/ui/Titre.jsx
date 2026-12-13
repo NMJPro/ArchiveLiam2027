@@ -65,10 +65,6 @@ export default function Titre() {
         Liam, Clara et les autres personnages sont fictifs : ils ne correspondent à
         personne de réel et n’existent pas.
       </div>
-
-      <div className="titre__pied">
-        Prototype jouable · HEAJ - Master Architecture Transmédia
-      </div>
     </div>
   )
 }

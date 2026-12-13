@@ -98,7 +98,7 @@ export const RESSOURCES_QR = {
       'Une cellule d’écoute dédiée aux situations de harcèlement, avec une personne de contact identifiée.',
       'L’accueil est confidentiel et ouvert toute l’année.'
     ],
-    note: 'Ressource affichée dans le prototype à titre d’exemple. Les aides financières et administratives relèvent, elles, du Service Social voisin.',
+    note: 'Les aides financières et administratives relèvent, elles, du Service Social voisin.',
     lien: {
       texte: 'Service Psycho-Social — HEAJ',
       url: 'https://heajbe.sharepoint.com/sites/HEAJ/SitePages/Service-Psycho-Social.aspx'
@@ -110,8 +110,7 @@ export const RESSOURCES_QR = {
     lignes: [
       'Belgique - Centre de prévention du suicide : 0800 32 123 (24h/24, gratuit)',
       'Belgique - Télé-Accueil : 107 (24h/24, anonyme)'
-    ],
-    note: 'Numéros réels. Le reste de ce prototype est une fiction.'
+    ]
   },
 
   /* ---- la rue ---- */
@@ -145,7 +144,7 @@ export const RESSOURCES_QR = {
       'Beaucoup d’étudiants ne savent pas que ce service existe.',
       'Rendez-vous gratuit, sans justificatif.'
     ],
-    note: 'Contenu illustratif. Vérifiez les contacts auprès de votre établissement.'
+    note: 'Vérifiez les contacts auprès de votre établissement.'
   },
   qr_info_2: {
     titre: 'Parler à un pair',
@@ -154,8 +153,7 @@ export const RESSOURCES_QR = {
       'Parler à quelqu’un de sa promo n’est pas moins sérieux que parler à un professionnel.',
       'Les deux se complètent.',
       'Pour commencer : « Ça va, toi, en vrai ? »'
-    ],
-    note: 'Contenu illustratif.'
+    ]
   },
   qr_info_3: {
     titre: 'Créer pour dire',
@@ -164,8 +162,7 @@ export const RESSOURCES_QR = {
       'Dessiner, écrire, composer : mettre dehors ce qui tourne dedans.',
       'Pas besoin que ce soit beau. Pas besoin de le montrer.',
       'Un trait par jour suffit.'
-    ],
-    note: 'Contenu illustratif.'
+    ]
   },
 
   /* ---- ecole Jeux Video ---- */
@@ -177,7 +174,6 @@ export const RESSOURCES_QR = {
       'Vous n’avez pas à justifier d’aller « assez mal » pour venir.',
       'On peut venir une seule fois, juste pour voir.'
     ],
-    note: 'Signalétique reprise à titre d’illustration.',
     lien: {
       texte: 'Service Psycho-Social — HEAJ',
       url: 'https://heajbe.sharepoint.com/sites/HEAJ/SitePages/Service-Psycho-Social.aspx'
@@ -204,8 +200,7 @@ export const RESSOURCES_QR = {
       'Les nuits d’écran jusqu’à 4h ne sont pas toujours un choix.',
       'Un rituel simple : écran éteint une heure plus tôt, une lumière chaude, quelque chose à lire.',
       'Si les nuits blanches s’installent, c’est une information, pas un défaut.'
-    ],
-    note: 'Contenu illustratif.'
+    ]
   },
 
   /* ---- map secrete ---- */

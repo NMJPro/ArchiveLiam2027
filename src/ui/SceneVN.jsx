@@ -70,23 +70,23 @@ export default function SceneVN({ noeud, onSuivant, onChoix, entete, archives = 
         <p className="vn__texte">
           {affiche}
           {!fini && <span className="vn__curseur">▌</span>}
-          {/* Chemin secret : un detail presque invisible dans le texte, pas
-              un bouton de plus dans la liste des choix (cf. demande : un
-              declencheur discret plutot qu'un choix explicite). N'apparait
-              qu'une fois le texte entierement affiche, comme une decouverte. */}
-          {fini && discret && (
-            <button
-              className="vn__discret"
-              onClick={(e) => { e.stopPropagation(); sfx.survol(); discret.onClick() }}
-              title=" "
-            >
-              {discret.texte}
-            </button>
-          )}
         </p>
 
         {fini && !noeud.choix && <div className="vn__suivant">▼</div>}
       </div>
+
+      {/* Chemin secret : visible aussi sur l'ecran de choix, mais a l'ecart de
+          la liste (coin oppose), avec un style et une animation distincts -
+          une faille, pas une option de plus parmi les autres. */}
+      {fini && discret && (
+        <button
+          className="vn__secret"
+          onClick={(e) => { e.stopPropagation(); sfx.survol(); discret.onClick() }}
+          title=" "
+        >
+          {discret.texte}
+        </button>
+      )}
 
       {fini && noeud.choix && (
         <div

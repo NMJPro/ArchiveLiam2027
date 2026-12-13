@@ -102,7 +102,7 @@ function Scan({ panneau }) {
           <a href={r.lien.url} target="_blank" rel="noreferrer">{r.lien.texte}</a>
         </p>
       )}
-      <p className="fiche__note">{r.note}</p>
+      {r.note && <p className="fiche__note">{r.note}</p>}
       {panneau.fragment && (
         <div className="fragment">
           <span>Fragment</span>

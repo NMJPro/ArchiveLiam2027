@@ -49,6 +49,16 @@ export default function Fin() {
         )}
         {fin.victoire && <div className="fin__code">[{fin.code}]</div>}
 
+        <div className="fin__discord">
+          <p className="fin__texte fin__texte--petit">
+            Rejoins le serveur Discord du jeu :{' '}
+            <a href="https://discord.com/channels/1473942838856388620/1473942839934062594" target="_blank" rel="noreferrer">
+              discord.com/channels/1473942838856388620/1473942839934062594
+            </a>
+            . Code pour débloquer le canal secret : <strong>7153</strong>
+          </p>
+        </div>
+
         <h2 className="fin__sous">Ressources d’aide et de soutien</h2>
         <p className="fin__texte fin__texte--petit">
           Si toi aussi, ou l’un de tes proches, traverses une période d’isolement, de détresse

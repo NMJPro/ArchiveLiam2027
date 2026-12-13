@@ -29,6 +29,15 @@ export default defineConfig(({ command }) => ({
         }
       }
     },
-    chunkSizeWarningLimit: 1500
+    chunkSizeWarningLimit: 1500,
+    // Phaser (et MapScene) ne sont importes que dynamiquement, une fois le
+    // joueur arrive sur une carte (cf. PhaserMount.jsx) : tout le prologue
+    // (titre, intro, debut du recit) se joue sans jamais les telecharger.
+    // Par defaut Vite insere quand meme un <link modulepreload> pour tout
+    // chunk atteignable par import() depuis l'entree, ce qui re-declencherait
+    // leur telechargement des la page chargee - exactement ce qu'on evite ici.
+    modulePreload: {
+      resolveDependencies: (_filename, deps) => deps.filter((d) => !d.includes('/phaser-') && !d.includes('/MapScene-'))
+    }
   }
 }))

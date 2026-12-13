@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import SceneVN from './SceneVN'
 import { useGame, NOEUDS } from '../store/useGame'
-import { metaLire } from '../store/sauvegarde'
+import { QUETES_CHEMIN_SECRET } from '../data/quetes'
 import { voix } from '../audio/voix'
 import { musique } from '../audio/musique'
 
@@ -12,7 +12,7 @@ import { musique } from '../audio/musique'
 export default function Recit() {
   const noeudId = useGame((s) => s.recit?.noeud)
   const archives = useGame((s) => s.archives)
-  const flags = useGame((s) => s.flags)
+  const quetesFaites = useGame((s) => s.quetesFaites)
   const suiteRecit = useGame((s) => s.suiteRecit)
   const choisirRecit = useGame((s) => s.choisirRecit)
   const noeud = NOEUDS[noeudId]
@@ -32,11 +32,12 @@ export default function Recit() {
   }, [noeudId])
 
   if (!noeud) return null
-  const secretOuvert = metaLire().secret || flags.fragments_ok
 
   // Le choix secret (branche E) ne s'affiche jamais comme un bouton parmi
-  // les autres : une fois debloque (fragments rassembles), il devient un
-  // detail discret dans le texte lui-meme (cf. SceneVN, prop `discret`).
+  // les autres : il apparait a l'ecart, en discret (cf. SceneVN, prop
+  // `discret`). Debloque par l'accomplissement des sept quetes de la
+  // journee (cf. QUETES_CHEMIN_SECRET dans data/quetes.js).
+  const secretOuvert = QUETES_CHEMIN_SECRET.every((id) => quetesFaites.includes(id))
   const choixSecret = noeud.t === 'choix' ? noeud.choix.find((c) => c.secret) : null
   const discret = choixSecret && secretOuvert
     ? { texte: choixSecret.discret || '…', onClick: () => choisirRecit(choixSecret) }

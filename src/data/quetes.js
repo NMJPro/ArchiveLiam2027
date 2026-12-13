@@ -9,6 +9,22 @@
  * `ordre` fixe la priorite de l'objectif affiche dans le HUD.
  */
 
+/**
+ * Les sept quetes de la journee (hors fragments et embranchements) : c'est
+ * leur accomplissement complet qui ouvre le chemin secret (branche E, cf.
+ * Recit.jsx). Garde ces identifiants synchronises avec les cles de QUETES
+ * ci-dessous si elles changent.
+ */
+export const QUETES_CHEMIN_SECRET = [
+  'q_sortir',
+  'q_chat',
+  'q_qr_rue',
+  'q_info_casier',
+  'q_qr_info',
+  'q_arcade',
+  'q_qr_jv'
+]
+
 export const QUETES = {
   q_sortir: {
     ordre: 1,

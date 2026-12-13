@@ -557,14 +557,16 @@ export default class MapScene extends Phaser.Scene {
       const visible = this.actif(it)
       if (it.sprite) it.sprite.setVisible(visible)
       if (it.virtuel) continue
+      // Une seule mesure de distance par interactif et par frame (reutilisee
+      // pour le marqueur comme pour la portee d'interaction) : evite de
+      // recalculer deux fois la meme chose a chaque tour de boucle.
+      const d = Phaser.Math.Distance.Between(this.joueur.x, this.joueur.y, it.x, it.y)
       if (it.marqueur) {
-        const d = Phaser.Math.Distance.Between(this.joueur.x, this.joueur.y, it.x, it.y)
         const proximite = it.principal ? 1 : Phaser.Math.Clamp(1 - (d - 90) / 160, 0, 1)
         it.marqueur.setVisible(visible && proximite > 0.02)
         it.marqueur.setScale(0.8 + proximite * 0.25)
       }
       if (!visible) continue
-      const d = Phaser.Math.Distance.Between(this.joueur.x, this.joueur.y, it.x, it.y)
       const portee = it.rayon || PORTEE_INTERACTION
       if (d < portee && d < meilleure) {
         meilleure = d
