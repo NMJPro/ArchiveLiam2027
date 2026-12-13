@@ -117,30 +117,44 @@
 .vn__curseur { animation: respire 0.9s steps(1) infinite; }
 
 /*
- * Declencheur discret du chemin secret (branche E) : un petit detail dans le
- * texte, pas un bouton de plus. Volontairement discret - presque invisible
- * tant qu'on ne le survole pas - plutot qu'un choix explicite dans la liste.
+ * Chemin secret (branche E) : present sur l'ecran, mais a l'ecart - un autre
+ * coin, un autre style, une autre animation que les choix normaux. Les choix
+ * sont des pavés blancs ancres a gauche ; celui-ci est un filet discret,
+ * ancre en bas a droite, teinte d'un rouge sourd, qui pulse lentement comme
+ * quelque chose qu'on devine plus qu'on ne lit.
  */
-.vn__discret {
-  display: inline;
-  margin-left: 2px;
-  padding: 0 2px;
-  font: inherit;
-  color: rgba(255, 255, 255, 0.38);
-  background: none;
-  border: 0;
+.vn__secret {
+  position: absolute;
+  // Coin haut-gauche : a l'oppose des choix (ancres en bas) et a l'ecart du
+  // controle du son toujours affiche en haut a droite (cf. .son, z-index 60).
+  top: 22px;
+  left: 4%;
+  z-index: 5;
+  padding: 9px 16px;
+  font-family: $mono;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: rgba(166, 42, 42, 0.55);
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(166, 42, 42, 0.3);
   cursor: pointer;
-  animation: lueur-discrete 3.4s ease-in-out infinite;
+  animation: apparition-secrete 0.8s ease-out, pulsation-secrete 3.2s ease-in-out 0.8s infinite;
 
   &:hover, &:focus-visible {
-    color: $blanc;
-    text-decoration: underline;
-    animation: none;
+    color: #e0433d;
+    border-color: #e0433d;
+    text-shadow: 0 0 10px rgba(224, 67, 61, 0.65);
+    animation: apparition-secrete 0.8s ease-out;
   }
 }
-@keyframes lueur-discrete {
-  0%, 100% { opacity: 0.3; }
-  50% { opacity: 0.75; }
+@keyframes pulsation-secrete {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+@keyframes apparition-secrete {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .vn__suivant {

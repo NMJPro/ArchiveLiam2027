@@ -160,8 +160,7 @@ export default function Epilogue() {
 
       <footer className="epilogue__pied">
         <p className="avertissement">
-          Prototype de démonstration. ARCHIVE // LIAM est une fiction - mais si quelque chose
-          de tout ça vous parle : <strong>107</strong> (Télé-Accueil) ·
+          Si quelque chose de tout ça vous parle : <strong>107</strong> (Télé-Accueil) ·
           <strong> 0800 32 123</strong> (Prévention du suicide).
           Le Service Psycho-social de votre école est gratuit et confidentiel.
         </p>

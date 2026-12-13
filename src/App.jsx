@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { useGame, ECRAN, COULEUR_MAX } from './store/useGame'
 import Titre from './ui/Titre'
 import Intro from './ui/Intro'
@@ -27,7 +28,18 @@ export default function App() {
 
   useRaccourcis()
 
-  const sceneVivante = ecran !== ECRAN.TITRE && ecran !== ECRAN.INTRO
+  // Phaser (et son chargement) n'est monte qu'a partir du moment ou le joueur
+  // atteint une carte pour la premiere fois : tout le prologue (titre, intro,
+  // premiers noeuds du recit) se joue sans jamais construire le moteur de jeu,
+  // ce qui evite un gros pave de travail synchrone (textures, collisions...)
+  // pile pendant les premiers dialogues. Une fois visitee, la carte reste
+  // montee comme avant pendant les embranchements et combats qui suivent.
+  const [carteVisitee, setCarteVisitee] = useState(ecran === ECRAN.CARTE)
+  useEffect(() => {
+    if (ecran === ECRAN.CARTE) setCarteVisitee(true)
+  }, [ecran])
+
+  const sceneVivante = carteVisitee && ecran !== ECRAN.TITRE && ecran !== ECRAN.INTRO
   const sur_carte = ecran === ECRAN.CARTE
 
   // Le monde passe du noir et blanc a la couleur : un seul filtre, pose sur tout
