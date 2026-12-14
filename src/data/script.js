@@ -23,7 +23,7 @@ export const PERSONNAGES = {
   archiviste: { nom: 'L’Archiviste', dossier: 'archiviste' },
 
   // Personnages du recit (cf. src/data/recit.json)
-  conseiller: { nom: 'Le conseiller de l’ESI', dossier: 'conseiller' },
+  conseiller: { nom: 'Marc, conseiller de l’ESI', dossier: 'conseiller' },
   prof: { nom: 'La professeure', dossier: 'prof' },
   grandmere: { nom: 'Grand-mère', dossier: 'grandmere' },
   double: { nom: 'Le Double', dossier: 'double' },

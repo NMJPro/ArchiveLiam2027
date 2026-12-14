@@ -21,10 +21,16 @@ const MUR = { base: 0x05030a, ligne: 0x3a2a55, alpha: 0.5 }
 const OR = 0xf2c230
 const VIOLET = 0x6a4fb0
 
+// `boss` pointe vers le noeud recit qui doit se declencher en parlant au
+// PNJ. Pour Ea/Eb/Ec, c'est le DEBUT du recit de la salle (l'affrontement
+// narratif doit se jouer avant l'ecran de Combat.jsx, pas apres : le noeud
+// `*.boss` s'enchaine desormais lui-meme au bon moment, cf. recit.json) ;
+// Ed n'a pas cette mise en scene prealable, donc son PNJ demarre
+// directement le combat comme avant.
 const SALLES = [
-  { x: 560, nom: 'LE DOUBLE AUX YEUX NOIRS', id: 'double_yeux_noirs', boss: 'Ea.boss' },
-  { x: 976, nom: 'TON DOUBLE', id: 'ton_double', boss: 'Eb.boss' },
-  { x: 1392, nom: 'L’OMBRE', id: 'ombre', boss: 'Ec.boss' },
+  { x: 560, nom: 'LE DOUBLE AUX YEUX NOIRS', id: 'double_yeux_noirs', boss: 'Ea.1' },
+  { x: 976, nom: 'TON DOUBLE', id: 'ton_double', boss: 'Eb.1' },
+  { x: 1392, nom: 'L’OMBRE', id: 'ombre', boss: 'Ec.1' },
   { x: 1656, nom: 'L’ORGUEIL', id: 'orgueil', boss: 'Ed.boss' }
 ]
 
@@ -63,9 +69,14 @@ export default {
   zones: [
     { x: 128, y: 320, w: 1672, h: 160, ...SOL, mur: MUR },
     { x: 480, y: 96, w: 320, h: 192, ...SOL },
-    { x: 592, y: 272, w: 96, h: 64, ...SOL, bande: false },
+    // Porte centree sur le pnj de la salle (x:560) : avant, cette ouverture
+    // (x:592) etait decalee de 80px par rapport a lui, si bien que remonter
+    // tout droit depuis le couloir vers « LE DOUBLE AUX YEUX NOIRS » (le tout
+    // premier adversaire) menait dans le mur au lieu d'ouvrir sur la salle.
+    { x: 512, y: 272, w: 96, h: 64, ...SOL, bande: false },
     { x: 896, y: 96, w: 320, h: 192, ...SOL },
-    { x: 1008, y: 272, w: 96, h: 64, ...SOL, bande: false },
+    // Meme correction pour la 2e salle (pnj a x:976, porte avant decalee a 1008).
+    { x: 928, y: 272, w: 96, h: 64, ...SOL, bande: false },
     { x: 1280, y: 96, w: 192, h: 192, ...SOL },
     { x: 1328, y: 272, w: 96, h: 64, ...SOL, bande: false },
     { x: 1480, y: 96, w: 320, h: 192, ...SOL },

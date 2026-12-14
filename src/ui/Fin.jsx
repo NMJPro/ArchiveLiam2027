@@ -1,7 +1,5 @@
-import { useEffect } from 'react'
 import { useGame, ECRAN } from '../store/useGame'
 import { sfx } from '../audio/sfx'
-import { musique } from '../audio/musique'
 
 const RESSOURCES = [
   ['1813', 'Ligne d’écoute gratuite (Belgique) · prévention du suicide et détresse morale'],
@@ -17,12 +15,6 @@ export default function Fin() {
   const retourTitre = useGame((s) => s.retourTitre)
   const nouvellePartie = useGame((s) => s.nouvellePartie)
   const couleur = useGame((s) => s.couleur)
-
-  // Sting « Game over » sur une fin qui n'est pas une victoire.
-  useEffect(() => {
-    if (fin && !fin.victoire) musique.jouerSting('game-over')
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fin?.id])
 
   if (!fin) return null
 
@@ -49,15 +41,17 @@ export default function Fin() {
         )}
         {fin.victoire && <div className="fin__code">[{fin.code}]</div>}
 
-        <div className="fin__discord">
-          <p className="fin__texte fin__texte--petit">
-            Rejoins le serveur Discord du jeu :{' '}
-            <a href="https://discord.com/channels/1473942838856388620/1473942839934062594" target="_blank" rel="noreferrer">
-              discord.com/channels/1473942838856388620/1473942839934062594
-            </a>
-            . Code pour débloquer le canal secret : <strong>7153</strong>
-          </p>
-        </div>
+        {fin.victoire && (
+          <div className="fin__discord">
+            <p className="fin__texte fin__texte--petit">
+              Rejoins le serveur Discord du jeu :{' '}
+              <a href="https://discord.com/channels/1473942838856388620/1473942839934062594" target="_blank" rel="noreferrer">
+                discord.com/channels/1473942838856388620/1473942839934062594
+              </a>
+              . Code pour débloquer le canal secret : <strong>7153</strong>
+            </p>
+          </div>
+        )}
 
         <h2 className="fin__sous">Ressources d’aide et de soutien</h2>
         <p className="fin__texte fin__texte--petit">
