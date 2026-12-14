@@ -81,7 +81,13 @@ export const branche = (id, { deja } = {}) => () => {
   // ici le personnage n'est plus qu'une rencontre d'ambiance, qui compte pour les quetes.
   const j = jeu()
   sfx.survol()
-  j.ouvrirPanneau({ type: 'texte', titre: deja?.titre || '…', corps: deja?.corps || '…' })
+  j.ouvrirPanneau({
+    type: 'texte',
+    titre: deja?.titre || '…',
+    corps: deja?.corps || '…',
+    photo: deja?.photo,
+    legende: deja?.legende
+  })
   j.poserFlag(`branche_${id}_finie`)
 }
 

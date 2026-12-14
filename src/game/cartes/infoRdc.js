@@ -100,8 +100,6 @@ function dessiner(scene, g) {
   plante(g, 1440, 930, 22)
   g.fillStyle(0x2f6d36, 0.9).fillRect(944, 660, 12, 280)
   g.lineStyle(3, NOIR, 1).strokeRect(944, 660, 12, 280)
-  // rack a velos
-  for (let i = 0; i < 5; i++) g.lineStyle(3, NOIR, 1).strokeCircle(1370, 750 + i * 22, 9)
 
   /* ---- atelier ---- */
   // grandes tables de dessin
@@ -366,7 +364,9 @@ export default {
       action: branche('C', {
         deja: {
           titre: 'Mme Vinck',
-          corps: 'Un trait par jour. Je ne dirai rien à personne. Je corrigerai juste les planches des autres en attendant.'
+          corps: 'Un trait par jour. Je ne dirai rien à personne. Je corrigerai juste les planches des autres en attendant.',
+          photo: 'personnages/prof-1.png',
+          legende: 'Mme Vinck'
         }
       })
     }

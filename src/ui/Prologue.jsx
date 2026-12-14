@@ -12,5 +12,12 @@ export default function Prologue() {
     else allerA(ECRAN.CARTE)
   }
 
-  return <SceneVN noeud={PROLOGUE[i]} onSuivant={suivant} onChoix={() => {}} />
+  return (
+    <SceneVN
+      noeud={PROLOGUE[i]}
+      onSuivant={suivant}
+      onChoix={() => {}}
+      onRetour={i > 0 ? () => setI(i - 1) : null}
+    />
+  )
 }

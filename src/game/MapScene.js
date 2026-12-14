@@ -301,7 +301,10 @@ export default class MapScene extends Phaser.Scene {
     const o = useGame.getState().objectif
     if (!o || o.carte !== this.def.id) return
     this.ajouterInteractif({
-      id: '__objectif', x: o.x, y: o.y, label: o.label, principal: true, symbole: '!',
+      // Rayon plus genereux que les points d'interet ordinaires : un objectif
+      // de recit ne doit jamais sembler bloque a cause d'un alignement au
+      // pixel pres, surtout pres d'un meuble qui oblige a le contourner.
+      id: '__objectif', x: o.x, y: o.y, label: o.label, principal: true, symbole: '!', rayon: 100,
       action: () => useGame.getState().validerObjectif()
     })
     const it = this.interactifs[this.interactifs.length - 1]

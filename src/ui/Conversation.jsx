@@ -19,6 +19,7 @@ function Chrono() {
 
 export default function Conversation() {
   const [id, setId] = useState(CONVERSATION.depart)
+  const [historique, setHistorique] = useState([])
   const { allerA, modifierStabilite, enregistrerChoix, gagnerCouleur, archives } = useGame()
 
   useEffect(() => {
@@ -28,15 +29,26 @@ export default function Conversation() {
   const noeud = CONVERSATION[id]
 
   const suivant = () => {
-    if (noeud.suite) setId(noeud.suite)
-    else allerA(ECRAN.COMBAT)
+    if (noeud.suite) {
+      setHistorique((h) => [...h, id])
+      setId(noeud.suite)
+    } else allerA(ECRAN.COMBAT)
   }
 
   const choisir = (c) => {
     modifierStabilite(c.stabilite)
     if (c.couleur) gagnerCouleur(c.couleur, 'Un bon choix')
     enregistrerChoix({ noeud: id, note: c.note, texte: c.texte, stabilite: c.stabilite })
+    setHistorique((h) => [...h, id])
     setId(c.suite)
+  }
+
+  const revenir = () => {
+    setHistorique((h) => {
+      if (!h.length) return h
+      setId(h[h.length - 1])
+      return h.slice(0, -1)
+    })
   }
 
   const entete = (
@@ -56,6 +68,7 @@ export default function Conversation() {
       onChoix={choisir}
       entete={entete}
       archives={archives}
+      onRetour={historique.length ? revenir : null}
     />
   )
 }

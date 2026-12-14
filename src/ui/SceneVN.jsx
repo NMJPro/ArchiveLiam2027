@@ -11,7 +11,7 @@ import { useGame } from '../store/useGame'
  * Rendu d'un noeud de dialogue. Partage par le prologue et la conversation
  * pour que les deux aient exactement la meme grammaire visuelle.
  */
-export default function SceneVN({ noeud, onSuivant, onChoix, entete, archives = [], discret }) {
+export default function SceneVN({ noeud, onSuivant, onChoix, entete, archives = [], discret, onRetour }) {
   const estNarration = !noeud.perso
   const vitesse = useReglages((r) => r.vitesseTexte)
   const { affiche, fini, complet } = useTypewriter(noeud.texte || noeud.narration, VITESSES[vitesse] ?? 22)
@@ -49,6 +49,16 @@ export default function SceneVN({ noeud, onSuivant, onChoix, entete, archives = 
   return (
     <div className="vn" onClick={avancer}>
       {entete}
+
+      {onRetour && (
+        <button
+          className="vn__retour"
+          onClick={(e) => { e.stopPropagation(); sfx.survol(); onRetour() }}
+          title="Revenir à l’écran précédent"
+        >
+          ‹ Précédent
+        </button>
+      )}
 
       <div className="vn__scene">
         {perso && perso.silhouette && (
