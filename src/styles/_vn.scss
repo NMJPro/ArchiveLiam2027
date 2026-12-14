@@ -164,6 +164,29 @@
   font-size: 13px;
   animation: flotte 1s ease-in-out infinite;
 }
+
+/* Revenir lire l'ecran precedent : coin bas-gauche, symetrique de .vn__suivant
+   et a l'ecart de .vn__secret (haut-gauche) et .vn__choix (ancres a gauche,
+   mais a partir de bottom: 172px, donc plus haut). */
+.vn__retour {
+  position: absolute;
+  left: 18px;
+  bottom: 10px;
+  z-index: 5;
+  padding: 7px 14px;
+  font-family: $mono;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  color: rgba(255, 255, 255, 0.7);
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+
+  &:hover, &:focus-visible {
+    color: $blanc;
+    border-color: $blanc;
+  }
+}
 @keyframes flotte { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
 
 /* Choix narratifs */

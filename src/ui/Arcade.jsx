@@ -34,14 +34,17 @@ export default function Arcade() {
 
   const largeur = 0.16
   const reussis = tirs.filter(Boolean).length
-  const fini = reussis >= REUSSITES || tirs.length >= TIRS
+  // On laisse le joueur faire ses TIRS tentatives jusqu'au bout (remplir tous
+  // les points), meme une fois le record battu : on ne coupe plus la partie
+  // des que REUSSITES est atteint.
+  const fini = tirs.length >= TIRS
   const gagne = reussis >= REUSSITES
 
   // Va-et-vient de plus en plus vif a chaque tir.
   useEffect(() => {
     let raf
     const boucle = (t) => {
-      if (!gel.current) {
+      if (!gel.current && !fini) {
         const v = 0.0009 + tirs.length * 0.00025
         const x = ((t - t0.current) * v) % 2
         setPos(x < 1 ? x : 2 - x)

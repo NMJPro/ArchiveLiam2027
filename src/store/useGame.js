@@ -87,6 +87,10 @@ const etatInitial = {
 
   /* ---- recit ---- */
   recit: null, // { noeud, carteNoeud, pas }
+  // Pile des noeuds deja lus sur l'ecran de recit courant, pour le bouton
+  // « Precedent » (relire sans rejouer les effets : pas persiste, purement
+  // une commodite de la session en cours).
+  recitHistorique: [],
   objectif: null, // { carte, x, y, label, id } : ou aller sur la map
   combat: null, // { boss, emp } : jauge d'Emprise pendant un combat scripte
   fin: null, // { victoire, code }
@@ -286,6 +290,13 @@ export const useGame = create((set, get) => ({
 
   /** Passe au noeud `id`, en appliquant les effets des noeuds « silencieux ». */
   allerAuNoeud: (id) => {
+    // Empile le noeud qu'on quitte pour le bouton « Precedent », seulement
+    // quand on etait deja sur l'ecran de recit classique (pas en pleine
+    // sequence de deplacement/combat) : relire un dialogue ne doit pas faire
+    // apparaitre « Precedent » en pleine carte.
+    if (get().ecran === ECRAN.RECIT && get().recit?.noeud) {
+      set((s) => ({ recitHistorique: [...s.recitHistorique, s.recit.noeud].slice(-50) }))
+    }
     let n = NOEUDS[id]
     let garde = 0
     while (n && n.t === 'objets' && garde++ < 20) {
@@ -351,6 +362,20 @@ export const useGame = create((set, get) => ({
   suiteRecit: () => {
     const n = NOEUDS[get().recit?.noeud]
     if (n?.suite) get().allerAuNoeud(n.suite)
+  },
+
+  /**
+   * Revient au noeud precedent pour le relire (bouton « Precedent ») : pure
+   * navigation, sans rejouer flags/Stabilite/Couleur ni retirer le noeud
+   * courant de la pile avant (on avance a nouveau normalement ensuite).
+   */
+  revenirRecit: () => {
+    const h = get().recitHistorique
+    if (!h.length) return
+    set((s) => ({
+      recitHistorique: h.slice(0, -1),
+      recit: { ...(s.recit || {}), noeud: h[h.length - 1] }
+    }))
   },
 
   choisirRecit: (c) => {

@@ -54,6 +54,13 @@ const STINGS = {
   sonnette: 'sonnette.mp3'
 }
 
+// Certains enregistrements sont mixes bien plus fort que les autres effets :
+// un multiplicateur par sting (sur le volume "Effets" deja choisi par le
+// joueur) corrige ça sans retoucher le fichier audio lui-meme.
+const VOLUME_STING = {
+  sonnette: 0.4
+}
+
 const DUREE_FONDU = 1.1 // secondes, fondu enchaine entre deux pistes en boucle
 
 let paireEl = null // deux <audio> en alternance, chacun sur son propre gain -> bus musique
@@ -183,7 +190,7 @@ export const musique = {
     const nomFichier = STINGS[nom]
     if (!nomFichier) return
     const a = new Audio(fichier(`audio/musique/${nomFichier}`))
-    a.volume = volume('effets')
+    a.volume = volume('effets') * (VOLUME_STING[nom] ?? 1)
     a.play().catch(() => {})
   }
 }

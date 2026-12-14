@@ -140,6 +140,7 @@ export default function Intro() {
       noeud={{ perso: n.perso, texte: n.texte, emotion: n.perso === 'liam' ? 'neutre' : 'tendre' }}
       onSuivant={() => (i + 1 < INTRO.length ? setI(i + 1) : terminer())}
       onChoix={() => {}}
+      onRetour={i > 0 ? () => setI(i - 1) : null}
       entete={<button className="intro__passer" onClick={(e) => { e.stopPropagation(); terminer() }}>PASSER ›</button>}
     />
   )

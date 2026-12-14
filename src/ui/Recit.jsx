@@ -15,6 +15,8 @@ export default function Recit() {
   const quetesFaites = useGame((s) => s.quetesFaites)
   const suiteRecit = useGame((s) => s.suiteRecit)
   const choisirRecit = useGame((s) => s.choisirRecit)
+  const revenirRecit = useGame((s) => s.revenirRecit)
+  const peutRevenir = useGame((s) => s.recitHistorique.length > 0)
   const noeud = NOEUDS[noeudId]
 
   // Voix-off : un fichier par ligne, joue a l'apparition de la ligne.
@@ -71,6 +73,7 @@ export default function Recit() {
       entete={entete}
       archives={archives}
       discret={discret}
+      onRetour={peutRevenir ? revenirRecit : null}
     />
   )
 }

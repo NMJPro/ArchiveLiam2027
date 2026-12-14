@@ -277,7 +277,9 @@ export default {
       action: branche('B', {
         deja: {
           titre: 'Nathan',
-          corps: 'Jeudi, dans la salle du bas. Tu viens, ou tu viens juste voir. C’est toi qui vois.'
+          corps: 'Jeudi, dans la salle du bas. Tu viens, ou tu viens juste voir. C’est toi qui vois.',
+          photo: 'personnages/nathan-1.png',
+          legende: 'Nathan'
         }
       })
     }

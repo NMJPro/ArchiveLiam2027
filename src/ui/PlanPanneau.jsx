@@ -22,6 +22,11 @@ export default function PlanPanneau({ carte }) {
     <>
       <h2 className="fiche__titre">{def.titre}</h2>
       <p className="fiche__sous">{def.sous}</p>
+      <p className="fiche__note">
+        À titre illustratif : la carte explorable dans le jeu reprend fidèlement les locaux
+        réels du lieu. Les liens ci-dessous renvoient vers les plans et photos réels qui ont
+        servi de référence pour sa conception.
+      </p>
 
       {def.plans.length > 1 && (
         <div className="onglets">

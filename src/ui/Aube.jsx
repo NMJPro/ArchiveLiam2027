@@ -15,5 +15,12 @@ export default function Aube() {
     else commencerJour()
   }
 
-  return <SceneVN noeud={script[i]} onSuivant={suivant} onChoix={() => {}} />
+  return (
+    <SceneVN
+      noeud={script[i]}
+      onSuivant={suivant}
+      onChoix={() => {}}
+      onRetour={i > 0 ? () => setI(i - 1) : null}
+    />
+  )
 }

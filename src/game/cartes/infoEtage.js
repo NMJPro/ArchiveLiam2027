@@ -22,7 +22,7 @@ function dessiner(scene, g) {
   // panneau reprend le nom reel du service (photo recue : affiche
   // « SERVICE PSYCHO-SOCIAL ») ; le Service Inclusif redevient un service a
   // part entiere, avec son propre panneau plus loin dans le couloir.
-  enseigne(scene, g, 464, 272, 132, 46, 'SERVICE\nPSYCHO-\nSOCIAL', { fond: COULEURS.rouge, taille: 6 })
+  enseigne(scene, g, 464, 272, 132, 46, 'HEAJ', { fond: COULEURS.rouge, taille: 6 })
   enseigne(scene, g, 880, 276, 112, 38, 'SERVICE\nSOCIAL', { fond: COULEURS.rouge, taille: 7 })
   enseigne(scene, g, 1168, 276, 148, 38, 'AUDITOIRE C230\n2e ETAGE', { fond: COULEURS.rouge, taille: 6 })
   enseigne(scene, g, 1576, 276, 112, 38, 'SERVICE\nINCLUSIF', { fond: COULEURS.rouge, taille: 7 })

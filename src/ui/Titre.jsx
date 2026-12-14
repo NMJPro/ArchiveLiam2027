@@ -9,12 +9,32 @@ export default function Titre() {
   const charger = useGame((s) => s.charger)
   const ouvrirMenu = useGame((s) => s.ouvrirMenu)
   const [derniereSauv] = useState(() => derniere())
+  // Tant que ce drapeau est faux, un voile invite au premier geste qui
+  // debloquera le son (voir useEffect ci-dessous). Il disparait des que
+  // la musique a pu demarrer.
+  const [demarre, setDemarre] = useState(false)
 
-  // Musique du menu principal. Si le navigateur bloque encore la lecture
-  // (aucun geste utilisateur), le premier clic (go()) la relance.
+  // Musique du menu principal. Les navigateurs bloquent toute lecture audio
+  // tant qu'aucun geste utilisateur n'a eu lieu sur la page : le premier essai
+  // echoue donc silencieusement ici. On ecoute alors le tout premier geste,
+  // ou qu'il ait lieu sur l'ecran (pas seulement un clic sur un bouton du
+  // menu), pour debloquer l'audio et relancer la musique immediatement.
+  // Le voile "cliquez pour commencer" rend ce geste explicite et immediat
+  // au lieu de le laisser au hasard d'un clic involontaire.
   useEffect(() => {
     musique.jouerMenu()
-    return () => musique.arreter()
+    const debloquer = () => {
+      debloquerAudio()
+      musique.jouerMenu()
+      setDemarre(true)
+    }
+    window.addEventListener('pointerdown', debloquer, { once: true, capture: true })
+    window.addEventListener('keydown', debloquer, { once: true, capture: true })
+    return () => {
+      musique.arreter()
+      window.removeEventListener('pointerdown', debloquer, { capture: true })
+      window.removeEventListener('keydown', debloquer, { capture: true })
+    }
   }, [])
 
   const go = (f) => () => {
@@ -26,6 +46,11 @@ export default function Titre() {
 
   return (
     <div className="titre">
+      {!demarre && (
+        <div className="titre__demarrer" aria-hidden="true">
+          <p>Cliquez ou appuyez sur une touche pour commencer</p>
+        </div>
+      )}
       <div className="titre__bruit" />
 
       <div className="titre__bloc">
