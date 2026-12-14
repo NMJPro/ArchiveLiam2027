@@ -144,8 +144,12 @@ export default function Combat() {
 
   const actionArchive = (id) => {
     const a = ARCHIVES[id]
+    // Filet de securite : une archive sans donnees de combat ne doit jamais
+    // planter l'ecran, meme si une future archive narrative oubliait d'en
+    // definir (cf. archiveParDefaut dans useGame.js pour le cas normal).
+    const c = a?.combat || { degats: 10, effet: 'Un souvenir auquel se raccrocher.', stabilite: 3 }
     consommerArchive(id)
-    const reste = frapper(a.combat.degats, a.combat.effet, a.combat.stabilite)
+    const reste = frapper(c.degats, c.effet, c.stabilite)
     finirTourJoueur(reste)
   }
 
@@ -250,8 +254,8 @@ export default function Combat() {
               {disponibles.map((id) => (
                 <button key={id} className="sous-menu__item" disabled={!actif}
                   onMouseEnter={() => sfx.survol()} onClick={() => actionArchive(id)}>
-                  <span className="sous-menu__icone">{ARCHIVES[id].icone}</span>
-                  <span>{ARCHIVES[id].combat.libelle}</span>
+                  <span className="sous-menu__icone">{ARCHIVES[id]?.icone || '▫'}</span>
+                  <span>{ARCHIVES[id]?.combat?.libelle || ARCHIVES[id]?.titre || id}</span>
                   <em>usage unique</em>
                 </button>
               ))}

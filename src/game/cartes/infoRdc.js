@@ -161,7 +161,9 @@ export default {
     [160, 666, 32, 40], [714, 684, 32, 40], // plantes
     [1002, 702, 156, 100], [1242, 782, 156, 100], // tables pique-nique
     [1424, 660, 32, 40], [1424, 910, 32, 40],
-    [1362, 740, 18, 120],
+    [944, 660, 12, 280], // liane murale (son bloc trainait a 1362,740 : un
+    // reste de mur invisible flottant pres des tables de pique-nique, sans
+    // rien a l'ecran pour l'expliquer - deplace ici, sur le vrai dessin)
     [176, 176, 150, 70], [470, 216, 130, 56], [560, 112, 130, 56], // atelier
     [140, 112, 26, 34], [172, 114, 26, 32], // chevalets
     [1100, 400, 70, 16], // rack

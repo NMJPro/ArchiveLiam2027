@@ -107,6 +107,24 @@ const etatInitial = {
 const slug = (t) =>
   't_' + t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40)
 
+// Les objets ramasses au fil du recit (noeuds `objets`) n'ont pas d'entree
+// predefinie dans ARCHIVES (qui ne couvre que les 4 souvenirs "phares"). Sans
+// un `combat` utilisable, Combat.jsx plantait des qu'on ouvrait le menu
+// ARCHIVES (ARCHIVES[id].combat.libelle sur un combat `null`). On leur donne
+// donc une action de combat generique mais fonctionnelle, dans le meme
+// esprit que les souvenirs phares : moins puissante, mais jamais cassee.
+const archiveParDefaut = (nom) => ({
+  titre: nom,
+  icone: '\u25ab',
+  texte: 'Un objet de plus dans les archives de Liam.',
+  combat: {
+    libelle: nom,
+    effet: 'Un d\u00e9tail concret auquel se raccrocher.',
+    degats: 16,
+    stabilite: 5
+  }
+})
+
 /** Champs conserves dans une sauvegarde. */
 const CHAMPS = [
   'stabilite', 'replis', 'archives', 'archivesUtilisees', 'choix', 'qrScannes', 'phase', 'carte',
@@ -389,7 +407,7 @@ export const useGame = create((set, get) => ({
   /** Les objets du recit rejoignent les Archives (et la Couleur). */
   collecterArchiveRecit: (nom) => {
     const id = slug(nom)
-    if (!ARCHIVES[id]) ARCHIVES[id] = { titre: nom, icone: '▫', texte: 'Un objet de plus dans les archives de Liam.', combat: null }
+    if (!ARCHIVES[id]) ARCHIVES[id] = archiveParDefaut(nom)
     set((s) => ({ archivesNoms: { ...s.archivesNoms, [id]: nom } }))
     get().collecterArchive(id)
   },
@@ -477,7 +495,7 @@ export const useGame = create((set, get) => ({
     const e = d.etat
     // restaure les archives du recit
     Object.entries(e.archivesNoms || {}).forEach(([id, nom]) => {
-      if (!ARCHIVES[id]) ARCHIVES[id] = { titre: nom, icone: '▫', texte: 'Un objet de plus dans les archives de Liam.', combat: null }
+      if (!ARCHIVES[id]) ARCHIVES[id] = archiveParDefaut(nom)
     })
     set({ ...etatInitial, ...e, notifications: [], panneau: null, menu: null, fin: null, interaction: null })
     if (get().ecran === ECRAN.CARTE && get().recit?.carteNoeud && !get().objectif) get().lancerPas()

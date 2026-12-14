@@ -76,7 +76,10 @@
   position: absolute;
   left: 5%;
   right: 5%;
-  bottom: 26px;
+  // Assez d'espace sous la boite pour que .vn__retour / .vn__suivant
+  // (ancres a bottom: 10px, ~34px de haut) ne chevauchent jamais son bord
+  // bas - avant, a bottom: 26px, les deux zones se recouvraient de ~14px.
+  bottom: 46px;
   min-height: 118px;
   padding: 20px 26px 24px;
   background: $blanc;
