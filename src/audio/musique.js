@@ -66,6 +66,7 @@ const DUREE_FONDU = 1.1 // secondes, fondu enchaine entre deux pistes en boucle
 let paireEl = null // deux <audio> en alternance, chacun sur son propre gain -> bus musique
 let elementActif = null // { audio, gain } actuellement audible (ou null)
 let pisteCourante = null
+let arretDiffere = null // id du setTimeout d'un arret() en attente (voir arreter())
 
 function creerPaire() {
   const c = contexte()
@@ -89,6 +90,10 @@ function paire() {
 
 /** Lance une piste en boucle (menu / ambiance / combat...), fondu enchaine si une autre jouait deja. */
 function jouer(nom) {
+  // Annule un arret() differe en attente (voir plus bas) : on est en train de
+  // (re)lancer de la musique, un arret programme entre-temps ne doit plus avoir lieu.
+  if (arretDiffere) { clearTimeout(arretDiffere); arretDiffere = null }
+
   if (pisteCourante === nom) {
     // Deja la bonne piste : si le navigateur avait bloque la lecture faute de
     // geste utilisateur, on retente simplement .play() sur l'element actif.
@@ -128,19 +133,37 @@ function jouer(nom) {
   }
 }
 
-/** Coupe toute musique en boucle en cours (fondu, pas de coupure brusque). */
+/**
+ * Coupe toute musique en boucle en cours (fondu, pas de coupure brusque).
+ *
+ * L'arret reel est differe d'un tour de boucle d'evenements (setTimeout 0) au
+ * lieu d'etre immediat. Raison : en developpement, le StrictMode de React
+ * execute chaque effet deux fois au montage (monte -> demonte -> remonte,
+ * tout de suite, de maniere synchrone) pour reveler les effets mal nettoyes.
+ * Beaucoup d'ecrans lancent leur musique dans un effet dont le nettoyage
+ * appelle `arreter()` (Titre, Combat...) : sans ce delai, le demontage
+ * immediat de StrictMode coupait le son aussitot lance, avant meme la
+ * premiere image audible - d'ou la musique qui "s'enclenche et disparait
+ * quelques millisecondes apres" un peu partout dans le jeu. En differant
+ * l'arret, le remontage immediat (qui relance la musique via `jouer()`, voir
+ * plus haut) a le temps de l'annuler avant qu'il ne parte pour de vrai.
+ */
 function arreter() {
-  pisteCourante = null
-  elementActif = null
-  if (!paireEl) return
-  const c = contexte()
-  const t = c.currentTime
-  paireEl.forEach(({ audio, gain }) => {
-    gain.gain.cancelScheduledValues(t)
-    gain.gain.setValueAtTime(gain.gain.value, t)
-    gain.gain.linearRampToValueAtTime(0, t + DUREE_FONDU)
-    setTimeout(() => audio.pause(), DUREE_FONDU * 1000 + 100)
-  })
+  if (arretDiffere) clearTimeout(arretDiffere)
+  arretDiffere = setTimeout(() => {
+    arretDiffere = null
+    pisteCourante = null
+    elementActif = null
+    if (!paireEl) return
+    const c = contexte()
+    const t = c.currentTime
+    paireEl.forEach(({ audio, gain }) => {
+      gain.gain.cancelScheduledValues(t)
+      gain.gain.setValueAtTime(gain.gain.value, t)
+      gain.gain.linearRampToValueAtTime(0, t + DUREE_FONDU)
+      setTimeout(() => audio.pause(), DUREE_FONDU * 1000 + 100)
+    })
+  }, 0)
 }
 
 export const musique = {
