@@ -554,18 +554,27 @@ export default class MapScene extends Phaser.Scene {
   }
 
   majInteractions(jeu) {
-    let proche = null
-    // Le meilleur candidat ne doit etre plafonne que par SA propre portee
-    // (`it.rayon`, voir plus bas), jamais par la portee par defaut : avant,
-    // `meilleure` demarrait a PORTEE_INTERACTION (66px), si bien qu'un
-    // interactif a portee elargie (ex. l'objectif du recit, rayon 100, pour
-    // ne jamais sembler bloque pres d'un meuble qui oblige a le contourner)
-    // ne pouvait en pratique jamais etre detecte au-dela de 66px - son rayon
-    // elargi etait donc silencieusement ignore, et le joueur restait bloque,
-    // incapable de declencher la suite, des que l'approche la plus directe
-    // du point visait a plus de 66px (ex. Parcours A, le couloir de l'ecole,
-    // ou des casiers obligent a un detour).
-    let meilleure = Infinity
+    // Deux candidats distincts : le meilleur point "principal" (objectif du
+    // recit, PNJ) et le meilleur point secondaire (meuble a examiner, QR-code
+    // decoratif...). Un point principal gagne toujours des qu'il est a sa
+    // propre portee, meme si un point secondaire est geometriquement plus
+    // proche : sans ca, un simple point d'ambiance pose tout pres (ex. "Le
+    // couloir", a 24px a peine de l'objectif "Le couloir de l'ecole" dans
+    // info_rdc - les deux reutilisent la meme zone de couloir) pouvait
+    // voler l'interaction a l'objectif du recit en approchant par le cote,
+    // alors qu'arriver bien pile dessus par un autre angle fonctionnait : le
+    // joueur semblait bloque pour une raison invisible.
+    let prochePrincipal = null
+    let meilleurePrincipale = Infinity
+    let procheSecondaire = null
+    let meilleureSecondaire = Infinity
+    // Le meilleur candidat de chaque categorie ne doit etre plafonne que par
+    // SA propre portee (`it.rayon`, voir plus bas), jamais par la portee par
+    // defaut : avant, la limite demarrait a PORTEE_INTERACTION (66px), si
+    // bien qu'un interactif a portee elargie (ex. l'objectif du recit, rayon
+    // 100, pour ne jamais sembler bloque pres d'un meuble qui oblige a le
+    // contourner) ne pouvait en pratique jamais etre detecte au-dela de
+    // 66px - son rayon elargi etait donc silencieusement ignore.
     for (const it of this.interactifs) {
       const visible = this.actif(it)
       if (it.sprite) it.sprite.setVisible(visible)
@@ -581,11 +590,14 @@ export default class MapScene extends Phaser.Scene {
       }
       if (!visible) continue
       const portee = it.rayon || PORTEE_INTERACTION
-      if (d < portee && d < meilleure) {
-        meilleure = d
-        proche = it
+      if (d >= portee) continue
+      if (it.principal) {
+        if (d < meilleurePrincipale) { meilleurePrincipale = d; prochePrincipal = it }
+      } else if (d < meilleureSecondaire) {
+        meilleureSecondaire = d; procheSecondaire = it
       }
     }
+    const proche = prochePrincipal || procheSecondaire
     if (proche?.id !== this.interactionCourante?.id) {
       this.interactionCourante = proche
       jeu.definirInteraction(proche ? { id: proche.id, label: proche.label } : null)

@@ -5,9 +5,14 @@ $blanc: #ffffff;
 $gris: #7a7a7a;
 $gris-clair: #d6d6d6;
 
-$pixel: 'Outfit', sans-serif;          // logo, HUD, actions - l'ossature
+$pixel: 'Outfit', sans-serif;          // HUD, actions - l'ossature
 $main: 'Caveat', cursive;              // la voix humaine, les dialogues
 $mono: 'Space Mono', monospace;        // le systeme, les metadonnees
+
+// Police pixel d'origine, conservee UNIQUEMENT pour le logo "ARCHIVE // LIAM"
+// du menu (texte sans accents francais => pas concerne par le bug de glyphes
+// decrit ci-dessus). Chargee via Google Fonts dans index.html.
+$pixel-logo: 'Press Start 2P', monospace;
 
 /*
  * L'ancienne police pixel "Press Start 2P" (servie par Google Fonts) n'a

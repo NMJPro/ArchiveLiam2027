@@ -27,7 +27,7 @@
 .titre__logo {
   position: relative;
   margin: 0;
-  font-family: $pixel;
+  font-family: $pixel-logo;
   font-size: clamp(22px, 3.6vw, 44px);
   letter-spacing: 2px;
   color: $blanc;
@@ -57,7 +57,7 @@
 
 .titre__nom {
   margin: 10px 0 0;
-  font-family: $pixel;
+  font-family: $pixel-logo;
   font-size: clamp(30px, 5.6vw, 72px);
   letter-spacing: 8px;
   color: $blanc;
@@ -151,6 +151,24 @@
   font-size: 10px;
   letter-spacing: 1px;
   color: #4a4a4a;
+}
+
+/* TEMPORAIRE : a retirer avant la sortie publique du jeu (voir Titre.jsx). */
+.titre__beta {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  max-width: 560px;
+  padding: 7px 16px;
+  font-family: $mono;
+  font-size: 11px;
+  letter-spacing: 0.4px;
+  color: $noir;
+  background: $blanc;
+  border: 1px solid $noir;
+  text-align: center;
 }
 
 /* Menu a 4 boutons : on resserre le bloc pour laisser la place a l'avertissement. */
