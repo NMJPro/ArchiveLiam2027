@@ -115,29 +115,27 @@
   strong { color: $blanc; }
 }
 
-/* Voile invitant au premier geste (clic/touche) qui debloque le son du
-   navigateur : disparait des que la musique a pu demarrer. */
+/* Ecran d'invite au premier geste (clic/touche) qui debloque le son du
+   navigateur : un ecran a part entiere affiche SEUL avant le menu (voir
+   Titre.jsx), jamais superpose a ses boutons. Il cede la place au menu des
+   que la musique a pu demarrer. */
+.titre--demarrer { justify-content: center; }
+
 .titre__demarrer {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
+  position: relative;
+  z-index: 1;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
-  padding-bottom: 14%;
-  background: rgba(0, 0, 0, 0.18);
-  pointer-events: none;
   animation: fondu-demarrer 0.4s ease both;
 
   p {
     margin: 0;
     padding: 10px 22px;
     font-family: $pixel;
-    font-size: 12px;
+    font-size: 14px;
     letter-spacing: 1.5px;
     color: $blanc;
-    background: rgba(0, 0, 0, 0.55);
-    border: 1px solid rgba(255, 255, 255, 0.4);
     animation: pulse-start 1.8s ease-in-out infinite;
   }
 }

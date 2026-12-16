@@ -5,26 +5,29 @@ $blanc: #ffffff;
 $gris: #7a7a7a;
 $gris-clair: #d6d6d6;
 
-$pixel: 'Press Start 2P', monospace;   // logo, HUD, actions - l'ossature
+$pixel: 'Outfit', sans-serif;          // logo, HUD, actions - l'ossature
 $main: 'Caveat', cursive;              // la voix humaine, les dialogues
 $mono: 'Space Mono', monospace;        // le systeme, les metadonnees
 
 /*
- * Les accents francais (e, o, a, i, u circonflexes et graves, c cedille, le
- * e dans l'o) manquent ou s'affichent mal dans la police pixel "Press Start
- * 2P" telle que servie par Google Fonts : elle n'a jamais ete pensee que pour
- * l'anglais. On redeclare la meme famille avec une seconde source, restreinte
- * par `unicode-range` a ces seuls caracteres : le navigateur bascule dessus
- * uniquement pour eux (tout le reste du texte reste en pixel-art intact).
- * `local()` evite de devoir heberger un fichier : une police systeme fera
- * l'affaire, elle n'est utilisee que lettre par lettre.
+ * L'ancienne police pixel "Press Start 2P" (servie par Google Fonts) n'a
+ * jamais ete pensee que pour l'anglais : les majuscules accentuees du
+ * francais (E, A, I circonflexes/graves, C cedille...) y manquent ou s'y
+ * affichent avec le mauvais glyphe (ex. "L'ANXIETE" rendu "L'ANXIeTe", un e
+ * minuscule a la place du E accentue). Le correctif precedent reposait sur
+ * `local()` + `unicode-range` pour basculer vers une police systeme sur ces
+ * seuls caracteres, mais `local()` est bloque par defaut dans plusieurs
+ * navigateurs (Firefox, Safari) pour des raisons d'anti-fingerprinting, ce
+ * qui faisait echouer le correctif en silence. On remplace donc entierement
+ * "Press Start 2P" par "Outfit" (police variable, auto-hebergee ici en TTF
+ * pour ne plus dependre de Google Fonts non plus) : couverture complete du
+ * francais, aucun caractere ne manque.
  */
 @font-face {
-  font-family: 'Press Start 2P';
-  src:
-    local('Space Mono'), local('Consolas'), local('Menlo'),
-    local('DejaVu Sans Mono'), local('Liberation Mono'), local('Courier New');
-  unicode-range: U+00C0-00FF, U+0152-0153, U+02BC, U+2019;
+  font-family: 'Outfit';
+  src: url('/fonts/Outfit-Variable.ttf') format('truetype-variations'),
+       url('/fonts/Outfit-Variable.ttf') format('truetype');
+  font-weight: 100 900;
   font-display: swap;
 }
 

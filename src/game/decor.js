@@ -320,7 +320,9 @@ export function facade(g, x, y, w, h, { mur = COULEURS.brique, ligne = 0x8c3a28,
 /* Texte dans le monde                                                  */
 /* ------------------------------------------------------------------ */
 
-const POLICE = '"Press Start 2P", monospace'
+// Alignee sur $pixel de _base.scss : "Press Start 2P" ne couvrait pas les
+// majuscules accentuees du francais (voir _base.scss pour le detail).
+const POLICE = '"Outfit", sans-serif'
 
 /** Enseigne / etiquette de sol / panneau : un petit texte pixel. */
 export function etiquette(scene, x, y, texte, { taille = 9, couleur = '#ffffff', trait = '#000000', profondeur = 3, alpha = 1 } = {}) {

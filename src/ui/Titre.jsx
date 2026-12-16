@@ -44,13 +44,23 @@ export default function Titre() {
     f()
   }
 
-  return (
-    <div className="titre">
-      {!demarre && (
-        <div className="titre__demarrer" aria-hidden="true">
+  // Tant que le son n'a pas ete debloque, on n'affiche QUE l'invite a cliquer :
+  // un ecran a part entiere (pas un voile pose par-dessus le menu), pour que
+  // ce dernier n'apparaisse qu'une fois le son deja pret, sans aucun texte
+  // superpose aux boutons.
+  if (!demarre) {
+    return (
+      <div className="titre titre--demarrer">
+        <div className="titre__bruit" />
+        <div className="titre__demarrer">
           <p>Cliquez ou appuyez sur une touche pour commencer</p>
         </div>
-      )}
+      </div>
+    )
+  }
+
+  return (
+    <div className="titre">
       <div className="titre__bruit" />
 
       <div className="titre__bloc">

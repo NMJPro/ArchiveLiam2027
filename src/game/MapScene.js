@@ -555,7 +555,17 @@ export default class MapScene extends Phaser.Scene {
 
   majInteractions(jeu) {
     let proche = null
-    let meilleure = PORTEE_INTERACTION
+    // Le meilleur candidat ne doit etre plafonne que par SA propre portee
+    // (`it.rayon`, voir plus bas), jamais par la portee par defaut : avant,
+    // `meilleure` demarrait a PORTEE_INTERACTION (66px), si bien qu'un
+    // interactif a portee elargie (ex. l'objectif du recit, rayon 100, pour
+    // ne jamais sembler bloque pres d'un meuble qui oblige a le contourner)
+    // ne pouvait en pratique jamais etre detecte au-dela de 66px - son rayon
+    // elargi etait donc silencieusement ignore, et le joueur restait bloque,
+    // incapable de declencher la suite, des que l'approche la plus directe
+    // du point visait a plus de 66px (ex. Parcours A, le couloir de l'ecole,
+    // ou des casiers obligent a un detour).
+    let meilleure = Infinity
     for (const it of this.interactifs) {
       const visible = this.actif(it)
       if (it.sprite) it.sprite.setVisible(visible)

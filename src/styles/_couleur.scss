@@ -132,7 +132,14 @@
   margin: 0 0 14px;
   border: 3px solid $noir;
   background: $noir;
-  img { display: block; width: 100%; max-height: 250px; object-fit: cover; }
+  // `object-fit: cover` convenait aux photos larges (ex. photos/*.jpg), mais
+  // rognait tres agressivement les portraits de personnages, hauts et
+  // etroits (ex. personnages/nathan-1.png) : sur une bande de 250px de haut,
+  // seul un fragment du milieu du corps restait visible, visage et pieds
+  // disparaissant hors cadre (rencontre avec Nathan ou Mme Vinck). `contain`
+  // montre l'image entiere sans la rogner ; le fond deja noir de la figure
+  // fait que l'eventuel "letterboxing" est invisible.
+  img { display: block; width: 100%; max-height: 340px; object-fit: contain; }
   figcaption { padding: 5px 9px; font-family: $mono; font-size: 10px; color: $gris-clair; }
 }
 
