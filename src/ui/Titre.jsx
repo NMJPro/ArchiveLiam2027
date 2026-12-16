@@ -100,6 +100,12 @@ export default function Titre() {
         Liam, Clara et les autres personnages sont fictifs : ils ne correspondent à
         personne de réel et n’existent pas.
       </div>
+
+      {/* TEMPORAIRE : à retirer avant la sortie publique du jeu. */}
+      <p className="titre__beta">
+        Ce jeu est encore en cours de développement : n’hésitez pas à nous
+        signaler tout bug rencontré.
+      </p>
     </div>
   )
 }
