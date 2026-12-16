@@ -1,7 +1,8 @@
 import { create } from 'zustand'
 import { ARCHIVES, SEUIL_SECRET } from '../data/archives'
 import { QUETES } from '../data/quetes'
-import RECIT from '../data/recit.json'
+import RECIT_BRUT from '../data/recit.json'
+import { corrigerRecit } from '../data/corrections-recit'
 import { ecrire, lire, metaLire, metaEcrire, apercuDe } from './sauvegarde'
 import { position } from '../game/position'
 import { voix } from '../audio/voix'
@@ -24,6 +25,10 @@ export const COULEUR_MAX = 100
 
 // En dessous de ce seuil, le sting « Manque de sante » avertit une seule fois.
 const SEUIL_STABILITE_BASSE = 25
+
+// Le recit, avec les corrections qui doivent survivre a une regeneration de
+// recit.json (cf. data/corrections-recit.js).
+const RECIT = corrigerRecit(RECIT_BRUT)
 
 // Les ecrans qui se succedent dans le jeu.
 export const NOEUDS = RECIT.noeuds
