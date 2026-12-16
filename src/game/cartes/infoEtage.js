@@ -3,9 +3,10 @@ import { examiner, branche, plan, parler, qr } from '../actions'
 
 /**
  * Ecole Infographie - batiment A, etage.
- * Le couloir des services : Service Psycho-social (ex-Service Inclusif, cf.
- * photo reelle du panneau), Service Social, Service Inclusif (un service
- * distinct, nouvellement ajoute), auditoire.
+ * Le couloir des services : Service Psycho-social (bureau prive, quete
+ * q_A), Service Social, Centre de bien-etre (ex-Auditoire C230), Service
+ * Inclusif / ESI (Marc, table ronde - lieu d'ecoute collective, pas une
+ * consultation individuelle).
  * (Photos d'origine : panneaux rouges « Service Social / Service Inclusif /
  * Auditoire C230 », carrelage brun, fenetre sur les toits de Namur - la
  * signaletique du jeu a ete etendue a quatre panneaux depuis.)
@@ -19,12 +20,14 @@ function dessiner(scene, g) {
   ;[[128, 592], [688, 1008], [1104, 1328], [1424, 1592], [1688, 1800]].forEach(([a, b]) => soubassement(g, a, 296, b - a, 24))
 
   // Panneaux rouges : l'ossature visuelle du couloir (cf. photo). Le premier
-  // panneau reprend le nom reel du service (photo recue : affiche
-  // « SERVICE PSYCHO-SOCIAL ») ; le Service Inclusif redevient un service a
+  // panneau, au-dessus du bureau de la conseillere (cf. interactif
+  // `service_psycho_social` juste en-dessous), affiche « PSYCHOLOGUE »
+  // (confirme par l'utilisateur sur la photo du couloir - il affichait par
+  // erreur « HEAJ » auparavant) ; le Service Inclusif redevient un service a
   // part entiere, avec son propre panneau plus loin dans le couloir.
-  enseigne(scene, g, 464, 272, 132, 46, 'HEAJ', { fond: COULEURS.rouge, taille: 6 })
+  enseigne(scene, g, 464, 272, 132, 46, 'PSYCHOLOGUE', { fond: COULEURS.rouge, taille: 7 })
   enseigne(scene, g, 880, 276, 112, 38, 'SERVICE\nSOCIAL', { fond: COULEURS.rouge, taille: 7 })
-  enseigne(scene, g, 1168, 276, 148, 38, 'AUDITOIRE C230\n2e ETAGE', { fond: COULEURS.rouge, taille: 6 })
+  enseigne(scene, g, 1168, 276, 148, 38, 'CENTRE DE\nBIEN-ÊTRE', { fond: COULEURS.rouge, taille: 7 })
   enseigne(scene, g, 1576, 276, 112, 38, 'SERVICE\nINCLUSIF', { fond: COULEURS.rouge, taille: 7 })
   etiquette(scene, 624, 454, 'C217', { taille: 8, couleur: '#a8350f' })
 
@@ -71,7 +74,7 @@ function dessiner(scene, g) {
   plante(g, 1190, 150, 20)
   fenetre(g, 980, 56, 90, 30, { meneaux: 2 })
 
-  /* ---- Auditoire ---- */
+  /* ---- Centre de bien-etre (ex-Auditoire C230) ---- */
   for (let r = 0; r < 3; r++)
     for (let c = 0; c < 4; c++) boite(g, 1304 + c * 36, 160 + r * 38, 28, 26, 0x555555, 2)
   boite(g, 1300, 108, 148, 24, 0x222222, 3)
@@ -148,7 +151,7 @@ export default {
       label: 'Les panneaux rouges',
       action: examiner(
         'Les panneaux rouges',
-        'Service Psycho-social. Service Social. Service Inclusif. Auditoire. Quatre mots, quatre flèches. La signalétique a pensé à tout, sauf à ceux qui ne savent pas par laquelle commencer.',
+        'Service Psycho-social. Service Social. Centre de bien-être. Service Inclusif. Quatre mots, quatre flèches. La signalétique a pensé à tout, sauf à ceux qui ne savent pas par laquelle commencer.',
         { photo: 'photos/panneaux-rouges.jpg', couleur: 1 }
       )
     },
@@ -192,13 +195,13 @@ export default {
       )
     },
     {
-      id: 'auditoire',
+      id: 'centre_bien_etre',
       x: 1376,
       y: 220,
-      label: 'L’auditoire C230',
+      label: 'Le centre de bien-être',
       action: examiner(
-        'Auditoire C230',
-        'Des rangées de sièges rabattables, un tableau blanc effacé à moitié. Le cours de 8h30 a été annulé. Ça arrive. Personne ne vous a prévenu, personne ne vous manquera.'
+        'Le centre de bien-être',
+        'Des coussins au sol, une lumière tamisée, un diffuseur qui tourne en silence. Une affiche propose des séances de respiration le midi. Ça arrive. Personne ne vous y attend, mais la porte n’est jamais fermée à clé.'
       )
     },
     {
@@ -241,18 +244,19 @@ export default {
       })
     },
     {
-      // Nouveau PNJ, ajoute avec la restructuration en quatre panneaux. Son
-      // apparence est une decision d'implementation par defaut : aucune
-      // planche de reference n'a ete recue pour ce personnage precis (les
-      // photos fournies decrivent le contenu des services, pas une
-      // apparence) - a ajuster si une planche arrive.
+      // PNJ ajoute avec la restructuration en quatre panneaux. Son apparence
+      // est une decision d'implementation par defaut : aucune planche de
+      // reference n'a ete recue pour ce personnage precis (les photos
+      // fournies decrivent le contenu des services, pas une apparence) - a
+      // ajuster si une planche arrive. Nomme Marc (cf. le conseiller de
+      // l'ESI deja etabli dans le recit, branche A).
       id: 'referent_inclusif',
       x: 1636,
       y: 150,
       dir: 'bas',
-      label: 'Le référent - Service Inclusif',
+      label: 'Marc - Service Inclusif (ESI)',
       apparence: { cheveux: '#c9962c', haut: '#8a4fa8' },
-      action: parler('Le référent', () => ({
+      action: parler('Marc', () => ({
         corps:
           'On accompagne les étudiant·es à besoins spécifiques : aménagements raisonnables pour les cours et les examens, groupes de parole, soirées entre pairs, ateliers de sensibilisation. Pas de dossier à remplir pour venir en parler une première fois.'
       }))

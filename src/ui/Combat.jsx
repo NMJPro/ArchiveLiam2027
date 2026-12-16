@@ -31,6 +31,11 @@ export default function Combat() {
   const [protege, setProtege] = useState(false)
   const [touchee, setTouchee] = useState(false)
   const [secousse, setSecousse] = useState(false)
+  // Ecran de fin doux, affiche uniquement en cas de defaite (cf. conclure()) :
+  // sans lui, une defaite enchainait directement sur la suite du recit sans
+  // aucun signe distinct - « comme si de rien n'etait ». Le joueur avance
+  // lui-meme, a son rythme, plutot que de subir un decompte.
+  const [finDouce, setFinDouce] = useState(false)
 
   const finRef = useRef(null)
   const disponibles = archivesDisponibles()
@@ -42,7 +47,17 @@ export default function Combat() {
   }, [])
 
   // Le combat monte en intensite musicale a mesure que l'Emprise recule.
-  useEffect(() => { musique.jouerBoss(phaseDe(emprise)) }, [emprise])
+  //
+  // Garde `tour === 'fin'` : des que `conclure()` a coupe la musique (et
+  // enchaine sur l'ecran suivant), le dernier coup qui a amene l'Emprise a 0
+  // declenche quand meme un rendu avec la NOUVELLE valeur de `emprise` - et
+  // sans cette garde, cet effet relancait alors `jouerBoss()`, qui annule
+  // l'arret differe programme par `musique.arreter()` (voir musique.js) :
+  // la musique de combat ne s'arretait donc jamais apres une victoire.
+  useEffect(() => {
+    if (tour === 'fin') return
+    musique.jouerBoss(phaseDe(emprise))
+  }, [emprise, tour])
 
   useEffect(() => { sfx.reglerCoeur(stabilite) }, [stabilite])
   useEffect(() => { finRef.current?.scrollIntoView({ behavior: 'smooth' }) }, [journal])
@@ -101,10 +116,17 @@ export default function Combat() {
     // la branche E) : on reprend le recit la ou il s'etait arrete, victoire
     // comme defaite - le combat ne cree pas de nouvelle fourche narrative.
     const suite = combat?.suite
-    setTimeout(() => {
-      if (suite) allerAuNoeud(suite)
-      else allerA(ECRAN.AUBE)
-    }, 2600)
+    const continuer = () => { if (suite) allerAuNoeud(suite); else allerA(ECRAN.AUBE) }
+
+    if (resultat === 'defaite') {
+      // Une defaite n'est pas un echec a sanctionner : pas de « GAME OVER »
+      // sec. Un court silence, un mot doux, et c'est le joueur qui choisit
+      // quand repartir (voir le rendu de .combat__fin-douce plus bas).
+      musique.jouerSting('game-over')
+      setTimeout(() => setFinDouce(true), 900)
+      return
+    }
+    setTimeout(continuer, 2600)
   }
 
   const frapper = (degats, texteEffet, gainStabilite = 0) => {
@@ -193,6 +215,24 @@ export default function Combat() {
   /* ---------------------------------------------------------------- */
 
   const actif = tour === 'joueur'
+
+  if (finDouce) {
+    return (
+      <div className="combat combat__fin-douce">
+        <p className="combat__fin-douce-texte">
+          Cette nuit, l’Anxiété a eu le dernier mot. Ce n’est pas un échec -
+          certaines nuits sont comme ça. Liam s’endort habillé, la lumière
+          encore allumée. Demain reste à écrire.
+        </p>
+        <button
+          className="combat__fin-douce-continuer"
+          onClick={() => { sfx.valider(); if (combat?.suite) allerAuNoeud(combat.suite); else allerA(ECRAN.AUBE) }}
+        >
+          Continuer
+        </button>
+      </div>
+    )
+  }
 
   return (
     <div className={`combat ${secousse ? 'combat--secousse' : ''}`}>

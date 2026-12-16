@@ -68,8 +68,8 @@ function dessiner(scene, g) {
   g.lineStyle(2, NOIR, 1).lineBetween(960, 150, 960, 256)
   g.fillStyle(0x20201c, 1).fillRect(930, 160, 60, 14)
   for (let i = 0; i < 3; i++) boite(g, 908 - i * 6, 246 + i * 0, 104 + i * 12, 10, COULEURS.granit, 2)
-  boite(g, 1020, 192, 40, 28, 0xffffff, 2) // plaque HEAJ
-  etiquette(scene, 1040, 206, 'HE/AJ', { taille: 7, couleur: '#000000', trait: null, profondeur: 2 })
+  boite(g, 1008, 186, 64, 36, 0xffffff, 2) // plaque HEAJ
+  etiquette(scene, 1040, 204, 'HEAJ', { taille: 11, couleur: '#000000', trait: null, profondeur: 2 })
 
   // Pont entre les deux ecoles.
   g.fillStyle(0x15151a, 1).fillRect(1280, 0, 64, 256)
