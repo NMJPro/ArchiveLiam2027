@@ -64,7 +64,7 @@ export const PLAN_PAR_CARTE = {
   },
   jv_etage: {
     titre: 'Plan de l’École des Cadets - étage',
-    sous: 'Service Psycho-social C217 · Auditoire C130',
+    sous: 'Secrétariat C108 · Labo Jeux Vidéo C104',
     plans: ['cadet'],
     google: ['google_jv']
   }
@@ -72,12 +72,12 @@ export const PLAN_PAR_CARTE = {
 
 /** Les sites du jeu, pour l'onglet PLAN du journal et le voyage rapide. */
 export const SITES = [
-  { id: 'studio', nom: 'Le studio de Liam', sous: 'Namur, 3e étage' },
+  { id: 'studio', nom: 'Le studio de Liam', sous: 'Namur, kot étudiant' },
   { id: 'rue', nom: 'La place des Cadets', sous: 'Extérieur' },
   { id: 'info_rdc', nom: 'Infographie - rez-de-chaussée', sous: 'Bâtiment A' },
-  { id: 'info_etage', nom: 'Infographie - étage', sous: 'Service Psycho-social · Service Social · Service Inclusif' },
+  { id: 'info_etage', nom: 'Infographie - étage', sous: 'Service Psycho-social · Service Social · Centre de bien-être · Service Inclusif' },
   { id: 'jv_rdc', nom: 'Jeux Vidéo - rez-de-chaussée', sous: 'École des Cadets' },
-  { id: 'jv_etage', nom: 'Jeux Vidéo - étage', sous: 'Service Psycho-social C217' },
+  { id: 'jv_etage', nom: 'Jeux Vidéo - étage', sous: 'Secrétariat · Labo Jeux Vidéo' },
   { id: 'jv_sous_sol', nom: 'Jeux Vidéo - sous-sol', sous: 'Accès restreint' },
   { id: 'secret', nom: '???', sous: 'Carte secrète', secret: true }
 ]

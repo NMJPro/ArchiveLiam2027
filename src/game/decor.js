@@ -320,9 +320,9 @@ export function facade(g, x, y, w, h, { mur = COULEURS.brique, ligne = 0x8c3a28,
 /* Texte dans le monde                                                  */
 /* ------------------------------------------------------------------ */
 
-// Alignee sur $pixel de _base.scss : "Press Start 2P" ne couvrait pas les
-// majuscules accentuees du francais (voir _base.scss pour le detail).
-const POLICE = '"Outfit", sans-serif'
+// Alignee sur $pixel de _base.scss : "Pixelify Sans" (voir _base.scss pour
+// l'historique complet des polices essayees ici).
+const POLICE = '"Pixelify Sans", sans-serif'
 
 /** Enseigne / etiquette de sol / panneau : un petit texte pixel. */
 export function etiquette(scene, x, y, texte, { taille = 9, couleur = '#ffffff', trait = '#000000', profondeur = 3, alpha = 1 } = {}) {
@@ -333,8 +333,16 @@ export function etiquette(scene, x, y, texte, { taille = 9, couleur = '#ffffff',
     .setAlpha(alpha)
 }
 
-/** Panneau de signalisation : fond colore, texte clair. */
-export function enseigne(scene, g, x, y, w, h, texte, { fond = COULEURS.rouge, couleur = '#ffffff', taille = 8 } = {}) {
+/**
+ * Panneau de signalisation : fond colore, texte clair.
+ *
+ * Contour sombre par defaut (au lieu de `trait: null`) : un texte blanc tout
+ * seul, a 6-8px sur un fond colore sature, perd sa netteté des que le canvas
+ * est mis a l'echelle (ecran plus petit, export en image) - c'etait le cas
+ * du panneau « HEAJ » signale illisible. Le contour lui redonne du contraste
+ * quelle que soit l'echelle d'affichage.
+ */
+export function enseigne(scene, g, x, y, w, h, texte, { fond = COULEURS.rouge, couleur = '#ffffff', taille = 8, trait = '#4a0d0a' } = {}) {
   boite(g, x, y, w, h, fond, 3)
-  return etiquette(scene, x + w / 2, y + h / 2, texte, { taille, couleur, trait: null, profondeur: 2 })
+  return etiquette(scene, x + w / 2, y + h / 2, texte, { taille, couleur, trait, profondeur: 2 })
 }

@@ -5,10 +5,13 @@ import { examiner, qr, plan } from '../actions'
 
 /**
  * Ecole des Cadets - premier etage.
- * Couloir vert d'eau, porte C217 du Service Psycho-social et ses affiches
- * (violentometre), auditoire C130, vue sur les toits.
- * (L'auditoire porte un numero different de celui du Bâtiment A : les deux
- * batiments sont des ecoles distinctes, pas deux etages du meme batiment.)
+ * Couloir vert d'eau, secretariat C108 et ses affiches (violentometre),
+ * labo jeux video C104, vue sur les toits.
+ * (Les locaux de cet etage sont volontairement distincts de ceux du
+ * Bâtiment A - Service Psycho-social et Auditoire C230 : ce sont deux
+ * ecoles distinctes, pas deux etages du meme batiment. Le Service
+ * Psycho-social reste exclusivement au Bâtiment A, cf. le texte de
+ * `porte_secretariat` ci-dessous qui y renvoie explicitement.)
  */
 
 const SOL_COULOIR = { base: 0xe7f0e2, ligne: 0xc3d3bd, motif: 'carreaux', pas: 32 }
@@ -17,10 +20,10 @@ const MUR_VERT = { base: 0x24382a, ligne: 0xcfe8d2, alpha: 0.4 }
 function dessiner(scene, g) {
   soubassement(g, 128, 292, 1344, 28)
 
-  // Porte C217 + affiches
+  // Porte C108 (secretariat) + affiches
   boite(g, 560, 258, 64, 62, 0x8a8f94, 3)
   g.lineStyle(2, NOIR, 1).lineBetween(592, 258, 592, 320)
-  etiquette(scene, 592, 250, 'C217', { taille: 7, couleur: '#ffffff' })
+  etiquette(scene, 592, 250, 'C108', { taille: 7, couleur: '#ffffff' })
   // le violentometre : grande affiche en trois bandes
   boite(g, 640, 240, 96, 80, 0xffffff, 3)
   g.fillStyle(COULEURS.vert, 1).fillRect(646, 262, 84, 14)
@@ -30,11 +33,11 @@ function dessiner(scene, g) {
   scene.add.image(716, 252, 'qr').setDisplaySize(16, 16).setDepth(2)
   affiche(g, 760, 256, 50, 54, COULEURS.turquoise)
   affiche(g, 820, 256, 50, 54, COULEURS.jaune)
-  enseigne(scene, g, 418, 258, 132, 46, 'SERVICE\nPSYCHO-\nSOCIAL', { fond: COULEURS.rouge, taille: 6 })
+  enseigne(scene, g, 418, 258, 132, 46, 'SECRÉTARIAT', { fond: COULEURS.rouge, taille: 7 })
 
-  // Auditoire C130
-  etiquette(scene, 1264, 250, 'C130', { taille: 7, couleur: '#ffffff' })
-  enseigne(scene, g, 1088, 262, 148, 38, 'AUDITOIRE C130', { fond: COULEURS.rouge, taille: 6 })
+  // Labo Jeux Video C104
+  etiquette(scene, 1264, 250, 'C104', { taille: 7, couleur: '#ffffff' })
+  enseigne(scene, g, 1088, 262, 148, 38, 'LABO JEUX\nVIDÉO', { fond: COULEURS.rouge, taille: 7 })
   boite(g, 1344, 150, 128, 20, 0x222222, 3)
   for (let r = 0; r < 3; r++)
     for (let c = 0; c < 3; c++) boite(g, 1360 + c * 36, 190 + r * 36, 28, 24, 0x555555, 2)
@@ -56,7 +59,7 @@ export default {
   dessiner,
   id: 'jv_etage',
   nom: 'École des Cadets - 1er étage',
-  sous: 'Service Psycho-social · C217',
+  sous: 'Secrétariat · Labo Jeux Vidéo',
   largeur: 1600,
   hauteur: 832,
   ambiance: 'ecole',
@@ -90,15 +93,15 @@ export default {
       action: plan()
     },
     {
-      id: 'porte_c217',
+      id: 'porte_secretariat',
       x: 592,
       y: 400,
-      label: 'La porte C217 - Service Psycho-social',
+      label: 'La porte C108 - Secrétariat',
       principal: true,
       action: examiner(
-        'C217 - Service Psycho-social',
-        'Une porte grise, un numéro, un petit panneau : « Sur rendez-vous - ou en passant, si la porte est ouverte ». Elle est fermée. Une feuille indique qu’Hanna reçoit aujourd’hui au bâtiment A, deuxième étage.',
-        { photo: 'photos/service-psycho-social.jpg', couleur: 1 }
+        'C108 - Secrétariat',
+        'Une porte grise, un numéro, un petit panneau : « Horaires - 8h-16h, sauf le mercredi ». Elle est fermée. Une feuille punaisée à côté rappelle que le Service Psycho-social, lui, reçoit au bâtiment A, deuxième étage.',
+        { photo: 'photos/cadets-porte.jpg', couleur: 1 }
       )
     },
     {
@@ -120,13 +123,13 @@ export default {
       )
     },
     {
-      id: 'auditoire_jv',
+      id: 'labo_jv',
       x: 1400,
       y: 300,
-      label: 'L’auditoire C130',
+      label: 'Le labo Jeux Vidéo C104',
       action: examiner(
-        'Auditoire C130',
-        'Un amphi vide à cette heure, les rideaux à moitié tirés. Au tableau : « Révisions - jeudi 18h, sans inscription ». Sans inscription. Ça fait du bien de lire ça.'
+        'Labo Jeux Vidéo - C104',
+        'Une rangée d’ordinateurs éteints, des manettes alignées au cordeau sur l’étagère du fond. Au tableau blanc : « Prototype à rendre vendredi - venez tester entre midi et deux, sans rendez-vous ». Sans rendez-vous. Ça fait du bien de lire ça.'
       )
     },
     {

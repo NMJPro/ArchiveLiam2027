@@ -108,7 +108,7 @@ function dessiner(scene, g) {
 export default {
   id: 'studio',
   nom: 'Le studio de Liam',
-  sous: 'Namur · 3e étage',
+  sous: 'Namur · Kot étudiant',
   largeur: LARGEUR,
   hauteur: HAUTEUR,
   ambiance: 'pluie',

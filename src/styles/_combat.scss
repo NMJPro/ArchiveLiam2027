@@ -264,3 +264,46 @@
   border: 0;
   &:hover { text-decoration: underline; }
 }
+
+/*
+ * Ecran de fin doux, affiche uniquement en cas de defaite (voir Combat.jsx,
+ * `conclure()`). Volontairement sobre - un simple fondu sur fond noir, un
+ * texte bienveillant, un bouton pour avancer au rythme du joueur - plutot
+ * qu'un « GAME OVER » sec, hors de propos vu le sujet traite par le jeu.
+ */
+.combat__fin-douce {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 34px;
+  padding: 0 80px;
+  text-align: center;
+  animation: fondu-fin-douce 1.1s ease both;
+}
+
+@keyframes fondu-fin-douce {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.combat__fin-douce-texte {
+  margin: 0;
+  max-width: 640px;
+  font-family: $main;
+  font-size: 22px;
+  line-height: 1.5;
+  color: $gris-clair;
+}
+
+.combat__fin-douce-continuer {
+  padding: 14px 40px;
+  font-family: $pixel;
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: $noir;
+  background: $blanc;
+  border: 0;
+
+  &:hover { box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.16); }
+}

@@ -8,20 +8,17 @@
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23000'/%3E%3Cpath d='M3 4h10v2H3zM3 7h7v2H3zM3 10h10v2H3z' fill='%23fff'/%3E%3C/svg%3E"
     />
-    <!-- "Outfit" (l'ex-police pixel $pixel) est auto-hebergee dans public/fonts,
-         voir _base.scss : plus besoin de Google Fonts pour elle, et elle couvre
-         tous les accents francais. Preload pour qu'elle soit prete avant que
-         Phaser ne dessine du texte sur un <canvas> (qui n'attend pas, lui,
-         le chargement de la police comme le ferait du texte DOM). -->
-    <link rel="preload" href="/fonts/Outfit-Variable.ttf" as="font" type="font/ttf" crossorigin />
+    <!-- "Pixelify Sans" ($pixel, la police pixel de toute l'interface et du
+         logo) est auto-hebergee dans public/fonts, voir _base.scss pour
+         l'historique complet (Press Start 2P puis Outfit avant elle). Preload
+         pour qu'elle soit prete avant que Phaser ne dessine du texte sur un
+         <canvas> (qui n'attend pas, lui, le chargement de la police comme le
+         ferait du texte DOM). -->
+    <link rel="preload" href="/fonts/PixelifySans-Variable.ttf" as="font" type="font/ttf" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!-- "Press Start 2P" reste utilisee UNIQUEMENT pour le logo "ARCHIVE // LIAM"
-         du menu (texte sans accents francais, donc pas concerne par le bug de
-         glyphes qui a fait remplacer cette police partout ailleurs par "Outfit"
-         - voir _base.scss / $pixel-logo). -->
     <link
-      href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Press+Start+2P&family=Space+Mono:wght@400;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap"
       rel="stylesheet"
     />
   </head>
