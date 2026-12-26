@@ -9,11 +9,12 @@ $pixel: 'Pixelify Sans', sans-serif;   // HUD, actions - l'ossature
 $main: 'Caveat', cursive;              // la voix humaine, les dialogues
 $mono: 'Space Mono', monospace;        // le systeme, les metadonnees
 
-// Le logo "ARCHIVE // LIAM" utilise la meme police que le reste de
-// l'interface (voir historique ci-dessous : "Press Start 2P", qui servait
-// ici avant, cassait les accents francais partout ailleurs et n'avait donc
-// plus de raison d'etre gardee, meme pour ce seul texte sans accent).
-$pixel-logo: $pixel;
+// Police pixel d'origine, revenue UNIQUEMENT pour le logo "ARCHIVE // LIAM"
+// du menu (texte sans accents francais => pas concerne par le bug de
+// glyphes decrit ci-dessous). L'utilisateur la trouve plus fidele a l'esprit
+// retro-arcade que "Pixelify Sans" pour ce texte precis ; chargee via
+// Google Fonts dans index.html (comme Caveat/Space Mono, voir $main/$mono).
+$pixel-logo: 'Press Start 2P', monospace;
 
 /*
  * Historique de la police pixel de l'interface ($pixel) :
@@ -22,7 +23,9 @@ $pixel-logo: $pixel;
  *    les majuscules accentuees du francais (E, A, I circonflexes/graves, C
  *    cedille...) s'y affichent avec le mauvais glyphe (ex. "L'ANXIETE" rendu
  *    "L'ANXIeTe", un "1" a la place du "Î"...). Verifie glyphe par glyphe :
- *    le defaut est dans la police elle-meme, pas dans son chargement.
+ *    le defaut est dans la police elle-meme, pas dans son chargement. Encore
+ *    utilisee pour le logo (voir $pixel-logo ci-dessus), dont le texte n'a
+ *    justement aucun accent.
  * 2. "Outfit" (auto-hebergee) : corrige les accents mais perd le rendu
  *    "pixel art" du jeu - l'utilisateur la trouvait moins jolie.
  * 3. "Pixelify Sans" (auto-hebergee, ci-dessous) : meme couverture complete

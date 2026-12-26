@@ -123,6 +123,15 @@ export default function Combat() {
       // sec. Un court silence, un mot doux, et c'est le joueur qui choisit
       // quand repartir (voir le rendu de .combat__fin-douce plus bas).
       musique.jouerSting('game-over')
+      // Filet de securite : sans minimum de Stabilite ici, un combat perdu
+      // faute de Stabilite suffisante se re-perdait de la meme facon a
+      // chaque nouvelle tentative - rien dans le recit lineaire qui mene a
+      // ce combat ne permet d'en regagner avant le prochain reveil (seul
+      // `commencerJour` restaure la Stabilite). Signale par un joueur
+      // bloque dans une boucle de defaite apres avoir recharge sa partie.
+      const SEUIL_RETOUR = 10
+      const manquant = SEUIL_RETOUR - useGame.getState().stabilite
+      if (manquant > 0) modifierStabilite(manquant)
       setTimeout(() => setFinDouce(true), 900)
       return
     }

@@ -145,6 +145,55 @@
   to { opacity: 1; }
 }
 
+/* Invite au tutoriel video, juste apres le premier geste et avant le menu
+   (voir Titre.jsx) : meme traitement sobre, ecran a part entiere, que
+   l'invite "cliquez pour commencer" qui la precede. */
+.titre__tutoriel-choix {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  animation: fondu-demarrer 0.4s ease both;
+
+  p {
+    margin: 0;
+    font-family: $pixel;
+    font-size: 15px;
+    letter-spacing: 1px;
+    color: $blanc;
+    text-align: center;
+    max-width: 560px;
+  }
+}
+
+.titre__tutoriel-boutons {
+  display: flex;
+  gap: 18px;
+
+  .titre__start, .titre__option { margin-top: 0; min-width: 160px; }
+}
+
+.titre__tutoriel-video {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  animation: fondu-demarrer 0.4s ease both;
+
+  video {
+    max-width: min(90vw, 1024px);
+    max-height: 72vh;
+    border: 3px solid $blanc;
+    background: $noir;
+  }
+}
+
+.titre__tutoriel-passer { min-width: 160px; }
+
 .titre__pied {
   position: absolute;
   bottom: 16px;
@@ -153,26 +202,7 @@
   color: #4a4a4a;
 }
 
-/* TEMPORAIRE : a retirer avant la sortie publique du jeu (voir Titre.jsx). */
-.titre__beta {
-  position: absolute;
-  top: 14px;
-  left: 50%;
-  transform: translateX(-50%);
-  margin: 0;
-  max-width: 560px;
-  padding: 7px 16px;
-  font-family: $mono;
-  font-size: 11px;
-  letter-spacing: 0.4px;
-  color: $noir;
-  background: $blanc;
-  border: 1px solid $noir;
-  text-align: center;
-}
-
 /* Menu a 4 boutons : on resserre le bloc pour laisser la place a l'avertissement. */
-.titre__bloc { transform: translateY(-34px); }
 .titre__menu { margin: 8px 0 4px; gap: 7px; }
 .titre__menu .titre__start { margin-top: 0; padding: 12px 40px; font-size: 13px; }
 .titre__option { min-width: 270px; padding: 8px 14px; font-size: 10px; }

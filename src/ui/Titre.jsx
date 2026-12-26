@@ -3,6 +3,7 @@ import { useGame } from '../store/useGame'
 import { derniere } from '../store/sauvegarde'
 import { debloquerAudio, sfx } from '../audio/sfx'
 import { musique } from '../audio/musique'
+import { fichier } from '../chemins'
 
 export default function Titre() {
   const nouvellePartie = useGame((s) => s.nouvellePartie)
@@ -13,6 +14,12 @@ export default function Titre() {
   // debloquera le son (voir useEffect ci-dessous). Il disparait des que
   // la musique a pu demarrer.
   const [demarre, setDemarre] = useState(false)
+  // Juste apres ce premier geste, avant le menu : on demande au joueur s'il
+  // veut voir le tutoriel video, plutot que de le lui imposer ou de le
+  // cacher dans un sous-menu qu'il ne pensera pas forcement a ouvrir.
+  // 'choix' -> 'video' (s'il repond oui) -> 'menu' (des qu'il a repondu non,
+  // ou que la video est terminee/fermee).
+  const [etape, setEtape] = useState('choix')
 
   // Musique du menu principal. Les navigateurs bloquent toute lecture audio
   // tant qu'aucun geste utilisateur n'a eu lieu sur la page : le premier essai
@@ -59,6 +66,40 @@ export default function Titre() {
     )
   }
 
+  if (etape === 'choix') {
+    return (
+      <div className="titre titre--demarrer">
+        <div className="titre__bruit" />
+        <div className="titre__tutoriel-choix">
+          <p>Voulez-vous regarder le tutoriel vidéo avant de commencer ?</p>
+          <div className="titre__tutoriel-boutons">
+            <button className="titre__start" onClick={() => { sfx.valider(); setEtape('video') }}>OUI</button>
+            <button className="titre__option" onClick={() => { sfx.valider(); setEtape('menu') }}>NON</button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (etape === 'video') {
+    return (
+      <div className="titre titre--demarrer">
+        <div className="titre__bruit" />
+        <div className="titre__tutoriel-video">
+          <video
+            src={fichier('videos/tutoriel.mp4')}
+            controls
+            autoPlay
+            onEnded={() => setEtape('menu')}
+          />
+          <button className="titre__option titre__tutoriel-passer" onClick={() => { sfx.valider(); setEtape('menu') }}>
+            PASSER
+          </button>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="titre">
       <div className="titre__bruit" />
@@ -100,12 +141,6 @@ export default function Titre() {
         Liam, Clara et les autres personnages sont fictifs : ils ne correspondent à
         personne de réel et n’existent pas.
       </div>
-
-      {/* TEMPORAIRE : à retirer avant la sortie publique du jeu. */}
-      <p className="titre__beta">
-        Ce jeu est encore en cours de développement : n’hésitez pas à nous
-        signaler tout bug rencontré.
-      </p>
     </div>
   )
 }

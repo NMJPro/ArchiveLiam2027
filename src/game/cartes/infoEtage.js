@@ -25,7 +25,11 @@ function dessiner(scene, g) {
   // (confirme par l'utilisateur sur la photo du couloir - il affichait par
   // erreur « HEAJ » auparavant) ; le Service Inclusif redevient un service a
   // part entiere, avec son propre panneau plus loin dans le couloir.
-  enseigne(scene, g, 464, 272, 132, 46, 'PSYCHOLOGUE', { fond: COULEURS.rouge, taille: 7 })
+  // Meme hauteur/position (y:276, h:38) que les 3 autres panneaux : le
+  // panneau sortait plus bas qu'eux (y:272, h:46, un reste de l'ancien texte
+  // "HEAJ"), au point d'empieter visuellement sur le chemin au lieu de
+  // rester sur le bord brun (signale par capture d'ecran).
+  enseigne(scene, g, 464, 276, 132, 38, 'PSYCHOLOGUE', { fond: COULEURS.rouge, taille: 7 })
   enseigne(scene, g, 880, 276, 112, 38, 'SERVICE\nSOCIAL', { fond: COULEURS.rouge, taille: 7 })
   enseigne(scene, g, 1168, 276, 148, 38, 'CENTRE DE\nBIEN-ÊTRE', { fond: COULEURS.rouge, taille: 7 })
   enseigne(scene, g, 1576, 276, 112, 38, 'SERVICE\nINCLUSIF', { fond: COULEURS.rouge, taille: 7 })

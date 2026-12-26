@@ -35,7 +35,15 @@ const SALLES = [
 ]
 
 function dessiner(scene, g) {
-  ;[[128, 592], [688, 1008], [1104, 1328], [1424, 1592], [1688, 1800]].forEach(([a, b]) =>
+  // Ces segments doivent border exactement les memes ouvertures que les
+  // zones de `entrees`/portes ci-dessous (x:512-608, 928-1024, 1328-1424,
+  // 1592-1688) : avant, ce tableau reprenait tel quel celui d'info_etage.js/
+  // jv_etage.js, dont les portes tombent 80px plus a droite - la bande
+  // violette semblait donc fermer le passage reellement praticable (vers
+  // « LE DOUBLE AUX YEUX NOIRS » et « TON DOUBLE ») tout en laissant une
+  // ouverture visuelle plus loin, sur un mur en realite plein (signale par
+  // capture d'ecran : on pouvait traverser le mur, mais pas le "bon" chemin).
+  ;[[128, 512], [608, 928], [1024, 1328], [1424, 1592], [1688, 1800]].forEach(([a, b]) =>
     soubassement(g, a, 296, b - a, 24, VIOLET, 0x0a0714)
   )
 
