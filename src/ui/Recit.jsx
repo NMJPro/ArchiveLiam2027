@@ -4,6 +4,7 @@ import { useGame, NOEUDS } from '../store/useGame'
 import { QUETES_CHEMIN_SECRET } from '../data/quetes'
 import { voix } from '../audio/voix'
 import { musique } from '../audio/musique'
+import { sfx } from '../audio/sfx'
 
 /**
  * Joue le noeud courant du recit (src/data/recit.json) avec la meme grammaire
@@ -25,6 +26,12 @@ export default function Recit() {
     else voix.arreter()
   }, [noeudId])
   useEffect(() => () => voix.arreter(), [])
+
+  // Bruitage de scene ponctuel (champ `son` d'un noeud, ex. "porte-ouverture").
+  // Independant de la voix-off : les deux peuvent jouer en meme temps.
+  useEffect(() => {
+    if (noeud?.son) sfx.jouerBruitage(noeud.son)
+  }, [noeudId])
 
   // Musique d'ambiance ponctuelle d'un passage du recit (ex. le reve de la
   // branche secrete). Se lance une fois ; reste en boucle tant que rien ne la
@@ -49,18 +56,24 @@ export default function Recit() {
   if (noeud.t === 'choix') {
     n = { narration: noeud.texte, choix: noeud.choix.filter((c) => !c.secret) }
   } else if (noeud.t === 'd') {
-    n = { perso: noeud.perso, texte: noeud.texte, emotion: noeud.emotion, dida: noeud.dida }
+    n = { perso: noeud.perso, texte: noeud.texte, emotion: noeud.emotion, dida: noeud.dida, interaction: noeud.interaction, illustration: noeud.illustration }
   } else {
-    n = { narration: noeud.texte }
+    n = { narration: noeud.texte, interaction: noeud.interaction, illustration: noeud.illustration }
   }
 
+  // Jauge affichee pendant un combat scripte : on l'exprime en « liberation
+  // psychologique » (100 - emprise) plutot qu'en emprise brute - elle se
+  // remplit a mesure que l'emprise diminue, au lieu de monter vers un
+  // plafond anxiogene (cf. retour : la jauge doit se lire comme un progres,
+  // pas comme une menace qui grandit).
+  const liberation = noeud.combat ? 100 - noeud.combat.emp : null
   const entete = noeud.combat ? (
     <div className="emprise">
       <div className="emprise__nom">{noeud.combat.boss}</div>
       <div className="emprise__piste">
-        <div className="emprise__barre" style={{ width: `${noeud.combat.emp}%` }} />
+        <div className="emprise__barre" style={{ width: `${liberation}%` }} />
       </div>
-      <div className="emprise__valeur">EMPRISE {noeud.combat.emp}%</div>
+      <div className="emprise__valeur">LIBÉRATION PSYCHOLOGIQUE {liberation}%</div>
     </div>
   ) : null
 

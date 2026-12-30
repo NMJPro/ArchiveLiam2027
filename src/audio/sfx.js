@@ -46,6 +46,13 @@ export const sfx = {
     musique.jouerSting(nom)
   },
 
+  // Bruitage de scene ponctuel enregistre (public/audio/sfx/) ; voir le champ
+  // `son` d'un noeud du recit (src/data/recit.json). Passe-plat vers
+  // musique.js, meme logique que jouerSting ci-dessus.
+  jouerBruitage(nom) {
+    musique.jouerBruitage(nom)
+  },
+
   // Le doublet ascendant caracteristique d'une notification.
   notification() {
     bip(880, 0.09, { type: 'sine', gain: 0.07 })

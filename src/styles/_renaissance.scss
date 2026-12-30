@@ -1,0 +1,94 @@
+@use 'base' as *;
+
+/*
+ * Illustration statique "renaissance" : cercle terne -> regle graduee ->
+ * cercle lumineux a rayons, posee dans .vn__scene sur un ecran de narration
+ * sans portrait (voir le champ `illustration: "renaissance"` d'un noeud et
+ * Renaissance.jsx). Purement decorative, jamais au-dessus de .vn__boite,
+ * pointer-events: none pour laisser les clics traverser vers .vn.
+ *
+ * Comme le reste de l'interface : composition en pixels absolus pour le
+ * cadre de reference 1280x720 (voir useEchelle), pas de vw/vh/vmin.
+ */
+.renaissance {
+  position: absolute;
+  left: 50%;
+  top: 150px;
+  transform: translateX(-50%);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  pointer-events: none;
+}
+
+.renaissance__cercle {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.renaissance__cercle--terne {
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background:
+    radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.08), transparent 60%),
+    radial-gradient(circle at 70% 65%, rgba(255, 255, 255, 0.05), transparent 55%);
+}
+
+.renaissance__regle {
+  position: relative;
+  width: 130px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.renaissance__graduation {
+  display: block;
+  width: 1px;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.renaissance__graduation--forte { height: 10px; background: rgba(255, 255, 255, 0.45); }
+
+.renaissance__zone-lumineuse {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.renaissance__cercle--lumineux {
+  position: relative;
+  z-index: 1;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  background:
+    radial-gradient(circle at 40% 35%, rgba(255, 255, 255, 0.5), transparent 65%),
+    radial-gradient(circle at 65% 70%, rgba(255, 255, 255, 0.22), transparent 55%);
+  box-shadow: 0 0 14px rgba(255, 255, 255, 0.35);
+}
+
+.renaissance__rayons { position: absolute; inset: 0; }
+
+.renaissance__rayon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1px;
+  height: 10px;
+  background: rgba(255, 255, 255, 0.4);
+  transform-origin: center 23px;
+  transform: translate(-50%, -23px) rotate(calc(var(--i) * 45deg));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .renaissance__cercle--lumineux { box-shadow: 0 0 8px rgba(255, 255, 255, 0.25); }
+}

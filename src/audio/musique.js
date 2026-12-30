@@ -54,6 +54,56 @@ const STINGS = {
   sonnette: 'sonnette.mp3'
 }
 
+/**
+ * Bruitages de scene enregistres (public/audio/sfx/*.mp3), un par identifiant
+ * logique (champ `son` d'un noeud du recit, ex. "porte-ouverture").
+ * Convention identique a celle de `voix.js` : si le fichier n'existe pas, on
+ * echoue silencieusement (le jeu continue sans bruitage).
+ */
+const BRUITAGES = {
+  'soupir-femme': 'soupir-femme.mp3',
+  'chute-tel-lit': 'chute-tel-lit.mp3',
+  'bruit-bois-marche': 'bruit-bois-marche.mp3',
+  volet: 'volet.mp3',
+  'ouverture-fenetre': 'ouverture-fenetre.mp3',
+  'sac-plastique': 'sac-plastique.mp3',
+  'toc-toc': 'toc-toc.mp3',
+  'telephone-vibre': 'telephone-vibre.mp3',
+  'soupir-soulagement': 'soupir-soulagement.mp3',
+  coucher: 'coucher.mp3',
+  'porte-ouverture': 'porte-ouverture.mp3',
+  'bruit-exterieur': 'bruit-exterieur.mp3',
+  'soupir-fort-liam': 'soupir-fort-liam.mp3',
+  'bouton-pc': 'bouton-pc.mp3',
+  'souris-click': 'souris-click.mp3',
+  'toc-toc-mere-clara': 'toc-toc-mere-clara.mp3',
+  'coeur-bat': 'coeur-bat.mp3',
+  'crise-liam': 'crise-liam.mp3',
+  'porte-slam': 'porte-slam.mp3',
+  'discord-call': 'discord-call.mp3',
+  talon: 'talon.mp3',
+  'bruit-de-pa': 'bruit-de-pa.mp3',
+  'serviette-mouillee': 'serviette-mouillee.mp3',
+  papier: 'papier.mp3',
+  feutre: 'feutre.mp3',
+  'paquet-toc-toc': 'paquet-toc-toc.mp3',
+  'ouvrir-paquet': 'ouvrir-paquet.mp3',
+  'retenir-souffle': 'retenir-souffle.mp3',
+  page: 'page.mp3',
+  crayon: 'crayon.mp3',
+  usb: 'usb.mp3',
+  'vibration-continue': 'vibration-continue.mp3',
+  'discord-call-vibr': 'discord-call-vibr.mp3',
+  appel: 'appel.mp3',
+  prise: 'prise.mp3',
+  lit: 'lit.mp3',
+  cam: 'cam.mp3',
+  'discord-appel-liam': 'discord-appel-liam.mp3',
+  gilet: 'gilet.mp3',
+  boire: 'boire.mp3',
+  escalier: 'escalier.mp3'
+}
+
 // Certains enregistrements sont mixes bien plus fort que les autres effets :
 // un multiplicateur par sting (sur le volume "Effets" deja choisi par le
 // joueur) corrige ça sans retoucher le fichier audio lui-meme.
@@ -214,6 +264,19 @@ export const musique = {
     if (!nomFichier) return
     const a = new Audio(fichier(`audio/musique/${nomFichier}`))
     a.volume = volume('effets') * (VOLUME_STING[nom] ?? 1)
+    a.play().catch(() => {})
+  },
+
+  /**
+   * Bruitage de scene ponctuel (public/audio/sfx/) ; voir le champ `son` d'un
+   * noeud du recit. Echec silencieux si le nom est inconnu ou le fichier
+   * absent (meme logique que `jouerSting`).
+   */
+  jouerBruitage(nom) {
+    const nomFichier = BRUITAGES[nom]
+    if (!nomFichier) return
+    const a = new Audio(fichier(`audio/sfx/${nomFichier}`))
+    a.volume = volume('effets')
     a.play().catch(() => {})
   }
 }

@@ -1,8 +1,10 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { PERSONNAGES, EMOTIONS } from '../data/script'
 import { fichier } from '../chemins'
 import { useTypewriter } from './useTypewriter'
 import Silhouette from './Silhouette'
+import Respiration from './Respiration'
+import Renaissance from './Renaissance'
 import { sfx } from '../audio/sfx'
 import { useReglages, VITESSES } from '../audio/reglages'
 import { useGame } from '../store/useGame'
@@ -16,9 +18,20 @@ export default function SceneVN({ noeud, onSuivant, onChoix, entete, archives = 
   const vitesse = useReglages((r) => r.vitesseTexte)
   const { affiche, fini, complet } = useTypewriter(noeud.texte || noeud.narration, VITESSES[vitesse] ?? 22)
 
+  // Pause respiration : decore 1 a 3 moments forts du recit (champ
+  // `interaction: "respiration"` du noeud) au lieu d'une illustration -
+  // reste 100% independante de toute stat/jauge, juste un rythme de lecture.
+  const [respirationActive, setRespirationActive] = useState(false)
+  const terminerRespiration = () => {
+    setRespirationActive(false)
+    sfx.survol()
+    onSuivant()
+  }
+
   const avancer = () => {
     if (!fini) return complet()
     if (noeud.choix) return
+    if (noeud.interaction === 'respiration') { setRespirationActive(true); return }
     sfx.survol()
     onSuivant()
   }
@@ -28,6 +41,7 @@ export default function SceneVN({ noeud, onSuivant, onChoix, entete, archives = 
     const onKey = (e) => {
       if (e.code === 'Space' || e.code === 'Enter') {
         if (useGame.getState().menu) return
+        if (respirationActive) return // Respiration gere son propre Espace (maintenir/relacher)
         e.preventDefault()
         avancer()
       }
@@ -47,13 +61,19 @@ export default function SceneVN({ noeud, onSuivant, onChoix, entete, archives = 
   const cote = noeud.perso === 'liam' ? 'gauche' : 'droite'
 
   return (
-    <div className="vn" onClick={avancer}>
+    <div className="vn" onClick={respirationActive ? undefined : avancer}>
       {entete}
 
       {onRetour && (
         <button
           className="vn__retour"
-          onClick={(e) => { e.stopPropagation(); sfx.survol(); onRetour() }}
+          style={respirationActive ? { zIndex: 16 } : undefined}
+          onClick={(e) => {
+            e.stopPropagation()
+            sfx.survol()
+            setRespirationActive(false)
+            onRetour()
+          }}
           title="Revenir à l’écran précédent"
         >
           ‹ Précédent
@@ -72,9 +92,13 @@ export default function SceneVN({ noeud, onSuivant, onChoix, entete, archives = 
             alt={perso.nom}
           />
         )}
+        {noeud.illustration === 'renaissance' && <Renaissance />}
       </div>
 
-      <div className={`vn__boite ${estNarration ? 'vn__boite--narration' : ''}`}>
+      <div
+        className={`vn__boite ${estNarration ? 'vn__boite--narration' : ''}`}
+        style={respirationActive ? { opacity: 0.4, pointerEvents: 'none' } : undefined}
+      >
         {perso && <div className="vn__nom">{perso.nom}</div>}
         {noeud.dida && <div className="vn__dida">{noeud.dida}</div>}
         <p className="vn__texte">
@@ -84,6 +108,8 @@ export default function SceneVN({ noeud, onSuivant, onChoix, entete, archives = 
 
         {fini && !noeud.choix && <div className="vn__suivant">▼</div>}
       </div>
+
+      {respirationActive && <Respiration onComplete={terminerRespiration} />}
 
       {/* Chemin secret : visible aussi sur l'ecran de choix, mais a l'ecart de
           la liste (coin oppose), avec un style et une animation distincts -

@@ -1,0 +1,154 @@
+@use 'base' as *;
+
+/*
+ * Pause respiration : petite interaction (2 cycles, < 10s) posee en surcouche
+ * sur un ecran de lecture noir, pour 1 a 3 moments forts du recit seulement
+ * (voir le champ `interaction: "respiration"` d'un noeud). Jamais lie a une
+ * stat/jauge - un pur dispositif de rythme pendant la lecture.
+ *
+ * Comme le reste de l'interface, tout est compose en pixels absolus pour le
+ * cadre de reference 1280x720 (voir useEchelle) : pas de vw/vh/vmin, le
+ * `scale(var(--echelle))` du `.cadre` s'occupe deja de la mise a l'echelle.
+ */
+.resp-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 15; // au-dessus de .vn__boite / .vn__scene, sous .son (z-index 60)
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: rgba(0, 0, 0, 0.72);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.resp-passer {
+  position: absolute;
+  top: 52px; // sous le bandeau son (.son : top 8px, right 10px, ~34px de haut)
+  right: 10px;
+  z-index: 16;
+  padding: 7px 14px;
+  font-family: $mono;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  color: rgba(255, 255, 255, 0.75);
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+
+  &:hover, &:focus-visible { color: $blanc; border-color: $blanc; }
+}
+
+.resp-titre {
+  font-family: $pixel;
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.resp-zone-cercle {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -40px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 70%);
+  }
+}
+
+.resp-cercle-guide-ext,
+.resp-cercle-guide {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+}
+.resp-cercle-guide-ext { inset: 6px; }
+.resp-cercle-guide { inset: 26px; }
+
+.resp-fleches {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.resp-fleche {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1px;
+  height: 1px;
+  color: rgba(255, 255, 255, 0.3);
+  font-size: 13px;
+  transform: rotate(calc(var(--i) * 45deg)) translateY(-118px);
+}
+
+.resp-cercle {
+  width: 55%;
+  height: 55%;
+  border-radius: 50%;
+  border: 2px solid $blanc;
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.25);
+  transform: scale(1);
+  opacity: 0.45;
+  transition: transform 0.6s ease-out, opacity 0.6s ease, box-shadow 0.4s ease;
+
+  &.inspire { transform: scale(1.48); opacity: 1; transition: transform 2.2s ease-out, opacity 2.2s ease; }
+  &.pret {
+    transform: scale(1.48);
+    opacity: 1;
+    box-shadow: 0 0 34px rgba(255, 255, 255, 0.55);
+  }
+  &.expire { transform: scale(1); opacity: 0.45; transition: transform 1.8s ease-in-out, opacity 1.8s ease-in-out; }
+}
+
+.resp-texte {
+  font-family: $main;
+  font-size: 22px;
+  color: $blanc;
+}
+
+.resp-sous-texte {
+  font-family: $mono;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.7);
+  min-height: 1.4em;
+}
+
+.resp-cycle {
+  font-family: $mono;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.resp-points {
+  display: flex;
+  gap: 8px;
+}
+
+.resp-point {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: transparent;
+  transition: background 0.3s ease;
+
+  &.plein { background: $blanc; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resp-cercle { transition-duration: 0.2s !important; }
+}
