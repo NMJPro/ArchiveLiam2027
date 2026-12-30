@@ -44,6 +44,14 @@ export default function Titre() {
     }
   }, [])
 
+  // Pendant le tutoriel video, la musique du menu se tait pour ne pas se
+  // superposer au son de la video ; elle reprend au retour sur le menu.
+  useEffect(() => {
+    if (!demarre) return
+    if (etape === 'video') musique.arreter()
+    else musique.jouerMenu()
+  }, [etape, demarre])
+
   const go = (f) => () => {
     debloquerAudio() // le son a besoin d'un geste utilisateur
     musique.jouerMenu()
